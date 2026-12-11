@@ -1,9 +1,7 @@
 import logging
-import copy
-import requests
-from bs4 import BeautifulSoup
 
 from schemas import Bond, SearchCriteria
+
 
 logger = logging.getLogger("Utils")
 
@@ -20,61 +18,23 @@ def filter_bonds(bonds: list[Bond], criteria: SearchCriteria) -> list[Bond]:
     :rtype: list[Bond]
     """
     filtered_bonds = []
-    for bond in bonds:
+    for i, bond in enumerate(bonds, start=1):
         if not (criteria.min_days_to_maturity <= bond.days_to_maturity):
-            logger.info(f"Облигация {bond.ISIN} не прошла проверку по сроку погашения.")
+            logger.info(f"Облигация {bond.ISIN} не прошла проверку по сроку погашения ({i}/{len(bonds)}).")
             continue
         if not (bond.days_to_maturity <= criteria.max_days_to_maturity):
-            logger.info(f"Облигация {bond.ISIN} не прошла проверку по сроку погашения.")
+            logger.info(f"Облигация {bond.ISIN} не прошла проверку по сроку погашения ({i}/{len(bonds)}).")
             continue
-        if not (criteria.min_bond_yield <= bond.approximate_yield):
-            logger.info(f"Облигация {bond.ISIN} не прошла проверку по доходности.")
+        if not (criteria.min_bond_yield < bond.approximate_yield):
+            logger.info(f"Облигация {bond.ISIN} не прошла проверку по линейной доходности ({i}/{len(bonds)}).")
+            continue
+        if not (criteria.min_bond_xirr < bond.xirr_yield):
+            logger.info(f"Облигация {bond.ISIN} не прошла проверку по амортизационной доходности ({i}/{len(bonds)}).")
             continue
         if not (criteria.face_units is None or bond.face_unit in criteria.face_units):
-            logger.info(f"Облигация {bond.ISIN} не прошла проверку по валюте.")
+            logger.info(f"Облигация {bond.ISIN} не прошла проверку по валюте ({i}/{len(bonds)}).")
             continue
 
-        logger.info(f"Облигация {bond.ISIN} прошла проверку критериев.")
+        logger.info(f"Облигация {bond.ISIN} прошла проверку критериев ({i}/{len(bonds)}).")
         filtered_bonds.append(bond)
     return filtered_bonds
-
-
-def with_credit_scores(bonds: list[Bond]) -> list[Bond]:
-    """
-    Adds credit scores to all bonds in the list.
-
-    :param bonds: List of Bond objects.
-    :type bonds: list[Bond]
-    :return: New list of Bond objects with `credit_score` attribute added.
-    :rtype: list[Bond]
-    """
-    new_bonds = copy.deepcopy(bonds)
-    for bond in new_bonds:
-        bond.credit_score = _get_credit_score_SMARTLAB(bond.ISIN)
-    return new_bonds
-
-
-def _get_credit_score_SMARTLAB(ISIN: str) -> str:
-    """
-    Fetches the credit score of a bond issuer from Smart-Lab by ISIN.
-
-    :param ISIN: ISIN of the bond.
-    :type ISIN: str
-    :return: Credit score as string. Returns 'Неизвестно' if not found.
-    :rtype: str
-    """
-    logger.info(f"Получение кредитного рейтинга эмитента облигации {ISIN}.")
-    BASE_URL = "https://smart-lab.ru/q/bonds/{}"
-    response = requests.get(BASE_URL.format(ISIN))
-    soup = BeautifulSoup(response.text, "lxml")
-    score = "Неизвестно"  # Default value
-    try:
-        div = soup.find("div", text="Кредитный рейтинг")
-        score = div.find_next().text.strip()
-        logger.info(f"Кредитный рейтинг эмитента облигации {ISIN} - {score}.")
-    except AttributeError as e:
-        logger.info(f"Кредитный рейтинг эмитента облигации {ISIN} не известен.")
-        logger.exception(e)
-    except Exception as e:
-        logger.exception(e)
-    return score

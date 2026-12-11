@@ -15,6 +15,7 @@ class SearchCriteria:
     """
 
     min_bond_yield: float = 0
+    min_bond_xirr: float = 0
     min_days_to_maturity: float = 1
     max_days_to_maturity: float = float("inf")
     face_units: list[str] | None = ("SUR",)  # Use None if don't care about face unit
@@ -30,6 +31,10 @@ class Bond:
     def __init__(
         self,
         ISIN: str,
+        bond_type: str,
+        bond_subtype: str,
+        coupon_details: str,
+        facevalue_type: str,
         name: str,
         face_value: float,
         coupon_value: float,
@@ -39,12 +44,21 @@ class Bond:
         ACI: float,
         face_unit: str,
         credit_score: str | None = None,
+        is_qual: bool | None = None,
     ):
         """
         Initialize Bond.
 
         :param ISIN: Bond ISIN.
         :type ISIN: str
+        :param bond_type: Bond type.
+        :type bond_type: str
+        :param bond_subtype: Bond SubType.
+        :type bond_subtype: str
+        :param coupon_details: Coupon details.
+        :type coupon_details: str
+        :param facevalue_type: Face value type.
+        :type facevalue_type: str
         :param name: Bond name.
         :type name: str
         :param face_value: Bond face value. Defaults to 0.
@@ -63,8 +77,14 @@ class Bond:
         :type face_unit: str
         :param credit_score: Bond credit score.
         :type credit_score: str | None
+        :param is_qual: Qulified investors only bond.
+        :type is_qual: bool | None
         """
         self.ISIN: str = ISIN
+        self.bond_type: str = bond_type
+        self.bond_subtype: str = bond_subtype
+        self.coupon_details: str = coupon_details
+        self.facevalue_type: str = facevalue_type
         self.bond_name: str = name
         self.face_value: float = face_value or 0
         self.coupon_value: float = coupon_value or 0
@@ -74,51 +94,70 @@ class Bond:
         self.ACI: float = ACI
         self.face_unit: str = face_unit
         self.credit_score: str = credit_score
+        self.is_qual: bool = is_qual
 
     @classmethod
     def from_list(cls, data: list):
         return cls(
             ISIN=data[0],
-            name=data[1],
-            face_value=float(data[2]),
-            coupon_value=float(data[3]),
-            coupon_period=float(data[4]),
-            maturity_date=datetime.datetime.strptime(data[5], "%Y-%m-%d").date(),
-            price=float(data[6]),
-            ACI=float(data[7]),
-            face_unit=data[8],
+            bond_type=data[1],
+            bond_subtype=data[2],
+            coupon_details=data[3],
+            facevalue_type=data[4],
+            name=data[5],
+            face_value=float(data[6]),
+            coupon_value=float(data[7]),
+            coupon_period=float(data[8]),
+            maturity_date=datetime.datetime.strptime(data[9], "%Y-%m-%d").date(),
+            price=float(data[10]),
+            ACI=float(data[11]),
+            face_unit=data[12],
         )
 
     @classmethod
     def headers(cls):
         return [
             "Наименование",
-            "Кредитный рейтинг эмитента",
             "ISIN",
+            "Тип облигации",
+            "Подтип облигации",
+            "Детали купона",
+            "Тип номинала",
             "Номинал, вал.",
-            "Цена на бирже, вал.",
+            "Цена на бирже, %",
+            "Цена на бирже с НКД, вал.",
             "Осталось купонов, шт.",
             "Номинал купона, вал.",
             "Дней до погашения, дни",
-            "Годовая доходность, %",
+            "Годовая доходность (линейная), %",
+            "Годовая доходность (амортизационная), %",
             "Доход к погашению, %",
             "Валюта",
+            "Кредитный рейтинг эмитента",
+            "Для квалифицированных инвесторов",
         ]
 
     @property
     def as_list(self) -> list:
         return [
             self.bond_name,
-            self.credit_score or "Неизвестно",
             self.ISIN,
+            self.bond_type,
+            self.bond_subtype,
+            self.coupon_details,
+            self.facevalue_type,
             self.face_value,
+            self.bond_price,
             self.broker_price,
             self.coupons_amount,
             self.coupon_value,
             self.days_to_maturity,
             self.approximate_yield,
+            self.xirr_yield,
             self.yield_to_maturity,
             self.face_unit,
+            self.credit_score,
+            self.is_qual,
         ]
 
     @property
@@ -171,6 +210,31 @@ class Bond:
         return self.coupons_amount * self.coupon_value
 
     @property
+    def total_income(self) -> float:
+        """
+        Calculates total income from bond - `Face value + Coupons income`
+
+        :return: Total bond income.
+        :rtype: float
+        """
+        return self.face_value + self.coupons_income
+
+    @property
+    def yield_to_maturity(self) -> float:
+        """
+        Calculates total yield to maturity as a percentage of the invested amount.
+
+        :return: Total yield in percents from today to maturity relative to broker price.
+        :rtype: float
+        """
+        if self.days_to_maturity <= 0:
+            return 0
+
+        total_yield = (self.total_income / self.broker_price - 1) * 100
+
+        return round(total_yield, 2)
+
+    @property
     def approximate_yield(self) -> float:
         """
         Calculates approximate bond yield from today to maturity date in percents.
@@ -184,17 +248,12 @@ class Bond:
         return round(self.yield_to_maturity / self.days_to_maturity * 365, 2)
 
     @property
-    def yield_to_maturity(self) -> float:
-        """
-        Calculates total yield to maturity as a percentage of the invested amount.
-
-        :return: Total yield in percents from today to maturity relative to broker price.
-        :rtype: float
-        """
+    def xirr_yield(self) -> float:
         if self.days_to_maturity <= 0:
             return 0
 
-        total_income = self.face_value + self.coupons_income
-        total_yield = (total_income / self.broker_price - 1) * 100
-
-        return round(total_yield, 2)
+        try:
+            xirr = (self.total_income / self.broker_price) ** (365 / self.days_to_maturity) - 1
+        except OverflowError:
+            return float('inf')
+        return round(xirr * 100, 2)

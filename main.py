@@ -9,7 +9,6 @@ from PySide6.QtWidgets import (
     QApplication,
     QDoubleSpinBox,
     QLabel,
-    QProgressBar,
     QPushButton,
     QSpinBox,
     QWidget,
@@ -17,6 +16,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QApplication,
     QWidget,
+    QCheckBox,
 )
 
 from schemas import SearchCriteria
@@ -30,7 +30,7 @@ logging.basicConfig(
     datefmt="%d.%m.%Y %H:%M:%S",
     handlers=[
         logging.FileHandler(
-            f"{datetime.datetime.now().strftime("%d.%m.%Y")}.log",
+            f"{datetime.datetime.now().strftime('%d.%m.%Y')}.log",
             mode="w",
             encoding="utf-8",
         ),
@@ -56,29 +56,95 @@ class MainWindow(QMainWindow):
         central.setLayout(self.centralLayout)
         self.setCentralWidget(central)
 
-        # Минимальная доходность
+        self.createProfitLayout()
+        self.createDaysToMaturityLayout()
+        self.createCheckBoxesLayout()
+        self.createButtonsLayout()
+        self.progressLabel = QLabel()
+
+        self.centralLayout.addLayout(self.profiLayout, 0, 0)
+        self.centralLayout.addLayout(self.daysToMaturityLayout, 1, 0)
+        self.centralLayout.addLayout(self.checkBoxesLayout, 2, 0)
+        self.centralLayout.addLayout(self.buttonsLayout, 3, 0)
+        self.centralLayout.addWidget(self.progressLabel, 4, 0)
+
+        self.retranslateUi()
+        self.adjustSize()
+        self.setFixedSize(self.sizeHint())
+
+    def createProfitLayout(self) -> None:
+        # Доходность
+        self.profiLayout = QGridLayout()
+
+        # "Минимальная доходность"
+        self.minBondProfitLabel = QLabel()
+        self.minBondProfitLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        # Линейная
         self.minBondYieldLabel = QLabel()
+        self.minBondYieldLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.minBondYieldDoubleSpinBox = QDoubleSpinBox()
         self.minBondYieldDoubleSpinBox.setMinimum(0)
         self.minBondYieldDoubleSpinBox.setMaximum(10**10)
 
-        # Дней до погашения
+        # Амортизационная
+        self.minBondXirrLabel = QLabel()
+        self.minBondXirrLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.minBondXirrDoubleSpinBox = QDoubleSpinBox()
+        self.minBondXirrDoubleSpinBox.setMinimum(0)
+        self.minBondXirrDoubleSpinBox.setMaximum(10**10)
+
+        # Размещение
+        self.profiLayout.addWidget(self.minBondProfitLabel, 0, 0, 1, 2)
+        self.profiLayout.addWidget(self.minBondYieldLabel, 1, 0)
+        self.profiLayout.addWidget(self.minBondXirrLabel, 1, 1)
+        self.profiLayout.addWidget(self.minBondYieldDoubleSpinBox, 2, 0)
+        self.profiLayout.addWidget(self.minBondXirrDoubleSpinBox, 2, 1)
+
+    def createDaysToMaturityLayout(self) -> None:
+        # "Дней до погашения"
+        self.daysToMaturityLayout = QGridLayout()
+
         self.daysToMaturityLabel = QLabel()
         self.daysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        # Минимум
+        # Минимум дней до погашения
         self.minDaysToMaturityLabel = QLabel()
         self.minDaysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.minDaysToMaturitySpinBox = QSpinBox()
         self.minDaysToMaturitySpinBox.setMinimum(0)
         self.minDaysToMaturitySpinBox.setMaximum(10**6)
-        # Максимум
+        # Максимум дней до погашения
         self.maxDaysToMaturityLabel = QLabel()
         self.maxDaysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.maxDaysToMaturitySpinBox = QSpinBox()
         self.maxDaysToMaturitySpinBox.setMinimum(0)
         self.maxDaysToMaturitySpinBox.setMaximum(10**6)
 
+        # Размещение
+        self.daysToMaturityLayout.addWidget(self.daysToMaturityLabel, 0, 0, 1, 2)
+        self.daysToMaturityLayout.addWidget(self.minDaysToMaturityLabel, 1, 0)
+        self.daysToMaturityLayout.addWidget(self.maxDaysToMaturityLabel, 1, 1)
+        self.daysToMaturityLayout.addWidget(self.minDaysToMaturitySpinBox, 2, 0)
+        self.daysToMaturityLayout.addWidget(self.maxDaysToMaturitySpinBox, 2, 1)
+
+    def createCheckBoxesLayout(self) -> None:
+        # Дополнительная информация
+        self.checkBoxesLayout = QGridLayout()
+
+        # Получать ли кредитный рейтинг выпуска
+        self.parseCreditScoreCheckBox = QCheckBox()
+
+        # Получать ли данные по квалификации
+        self.parseQualCheckBox = QCheckBox()
+
+        # Размещение
+        self.checkBoxesLayout.addWidget(self.parseCreditScoreCheckBox, 0, 0)
+        self.checkBoxesLayout.addWidget(self.parseQualCheckBox, 0, 1)
+
+    def createButtonsLayout(self) -> None:
+        # Кнопки
+        self.buttonsLayout = QGridLayout()
         # Кнопка "Старт"
         self.startWorkButton = QPushButton()
         self.startWorkButton.clicked.connect(self.startWork)
@@ -88,39 +154,34 @@ class MainWindow(QMainWindow):
         # Кнопка "Открыть файл"
         self.openFileButton = QPushButton()
         self.openFileButton.setEnabled(False)
-        # Прогресс бар
-        self.progressBar = QProgressBar()
-        self.progressBar.setValue(0)
 
-        self.centralLayout.addWidget(self.minBondYieldLabel, 0, 0)
-        self.centralLayout.addWidget(self.minBondYieldDoubleSpinBox, 0, 1)
-        self.centralLayout.addWidget(self.daysToMaturityLabel, 1, 0, 1, 2)
-        self.centralLayout.addWidget(self.minDaysToMaturityLabel, 2, 0)
-        self.centralLayout.addWidget(self.maxDaysToMaturityLabel, 2, 1)
-        self.centralLayout.addWidget(self.minDaysToMaturitySpinBox, 3, 0)
-        self.centralLayout.addWidget(self.maxDaysToMaturitySpinBox, 3, 1)
-        self.centralLayout.addWidget(self.startWorkButton, 4, 0, 1, 2)
-        self.centralLayout.addWidget(self.showFileButton, 5, 0)
-        self.centralLayout.addWidget(self.openFileButton, 5, 1)
-        self.centralLayout.addWidget(self.progressBar, 6, 0, 1, 2)
-
-        self.retranslateUi()
-        self.adjustSize()
-        self.setFixedSize(self.sizeHint())
+        # Размещение
+        self.buttonsLayout.addWidget(self.startWorkButton, 0, 0, 1, 2)
+        self.buttonsLayout.addWidget(self.showFileButton, 1, 0)
+        self.buttonsLayout.addWidget(self.openFileButton, 1, 1)
 
     def startWork(self):
         """
         Starts worker with data from input fields.
         """
-        # Turn off buttons
+        # Turn off buttons and checkBoxes to prevent user from changing them while worker is running.
+        self.parseCreditScoreCheckBox.setEnabled(False)
+        self.parseQualCheckBox.setEnabled(False)
         self.startWorkButton.setEnabled(False)
         self.showFileButton.setEnabled(False)
         self.openFileButton.setEnabled(False)
 
-        search_criteria = self.get_search_criteria()
-        worker = Worker(search_criteria)
+        parseCreditScore = self.parseCreditScoreCheckBox.isChecked()
+        parseQual = self.parseQualCheckBox.isChecked()
 
-        worker.signals.progress.connect(self.progressBar.setValue)
+        search_criteria = self.get_search_criteria()
+        worker = Worker(
+            search_criteria,
+            should_parse_credit_score=parseCreditScore,
+            should_parse_qual=parseQual,
+        )
+
+        worker.signals.progress.connect(self.progressLabel.setText)
 
         worker.signals.finished.connect(self.on_file_ready)
 
@@ -134,11 +195,13 @@ class MainWindow(QMainWindow):
         :rtype: SearchCriteria
         """
         min_yield = self.minBondYieldDoubleSpinBox.value() / 0.87
+        min_xirr = self.minBondXirrDoubleSpinBox.value() / 0.87
         min_days = self.minDaysToMaturitySpinBox.value()
         max_days = self.maxDaysToMaturitySpinBox.value() or float("inf")
 
         return SearchCriteria(
             min_bond_yield=min_yield,
+            min_bond_xirr=min_xirr,
             min_days_to_maturity=min_days,
             max_days_to_maturity=max_days,
             face_units=None,
@@ -159,6 +222,8 @@ class MainWindow(QMainWindow):
         self.showFileButton.clicked.connect(lambda: Popen(cmd))
         self.openFileButton.clicked.connect(lambda: os.startfile(file_name))
 
+        self.parseCreditScoreCheckBox.setEnabled(True)
+        self.parseQualCheckBox.setEnabled(True)
         self.startWorkButton.setEnabled(True)
         self.showFileButton.setEnabled(True)
         self.openFileButton.setEnabled(True)
@@ -167,8 +232,20 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(
             QCoreApplication.translate("MainWindow", "MOEX Bonds Analyzer by n1tr0xs")
         )
-        self.minBondYieldLabel.setText(
+        self.minBondProfitLabel.setText(
             QCoreApplication.translate("MainWindow", "Минимальная доходность")
+        )
+        self.minBondYieldLabel.setText(
+            QCoreApplication.translate("MainWindow", "Линейная")
+        )
+        self.minBondYieldDoubleSpinBox.setToolTip(
+            QCoreApplication.translate("MainWindow", "Доходность без учета амортизации, формула: `((номинал + купонный доход) / цена - 1) / дней до погашения * 365 * 100`\nУчитывает налог 13%.")
+        )
+        self.minBondXirrDoubleSpinBox.setToolTip(
+            QCoreApplication.translate("MainWindow", "Доходность с учетом амортизации, формула: `(((номинал + купонный доход) / цена) ** (365 / дней до погашения) - 1) * 100`\nУчитывает налог 13%.")
+        )
+        self.minBondXirrLabel.setText(
+            QCoreApplication.translate("MainWindow", "Амортизационная")
         )
         self.daysToMaturityLabel.setText(
             QCoreApplication.translate("MainWindow", "Дней до погашения")
@@ -179,12 +256,29 @@ class MainWindow(QMainWindow):
         self.maxDaysToMaturityLabel.setText(
             QCoreApplication.translate("MainWindow", "Максимум")
         )
-        self.startWorkButton.setText(QCoreApplication.translate("MainWindow", "Старт"))
+        self.parseCreditScoreCheckBox.setText(
+            QCoreApplication.translate("MainWindow", "Узнать кредитный рейтинг")
+        )
+        self.parseCreditScoreCheckBox.setToolTip(
+            QCoreApplication.translate("MainWindow", "Данные берутся с сайта smart-lab.ru.\nМожет занять много времени")
+        )
+        self.parseQualCheckBox.setText(
+            QCoreApplication.translate("MainWindow", "Узнать требования к квалификации")
+        )
+        self.parseQualCheckBox.setToolTip(
+            QCoreApplication.translate("MainWindow", "Данные берутся с биржи MOEX.\nМожет занять много времени")
+        )
+        self.startWorkButton.setText(
+            QCoreApplication.translate("MainWindow", "Старт")
+        )
         self.showFileButton.setText(
             QCoreApplication.translate("MainWindow", "Показать файл отчета")
         )
         self.openFileButton.setText(
             QCoreApplication.translate("MainWindow", "Открыть файл отчета")
+        )
+        self.progressLabel.setText(
+            QCoreApplication.translate("MainWindow", "Готово к работе")
         )
 
 

@@ -40,8 +40,9 @@ class ExcelBook:
             ws.append(bond.as_list)
 
         self._center_worksheet(ws)
+        ws.auto_filter.ref = ws.dimensions  # adding filter buttons
         self._auto_width(ws)
-        ws.auto_filter.ref = ws.dimensions # filter buttons
+
         self._save_with_retries(wb)
 
     def _center_worksheet(
@@ -76,7 +77,7 @@ class ExcelBook:
             length = max(len(str(cell.value)) for cell in column_cells if cell.value)
             worksheet.column_dimensions[
                 openpyxl.utils.get_column_letter(column_cells[0].col_idx)
-            ].width = (length * 1.2)
+            ].width = (length * 1.5)
         return
 
     def _save_with_retries(self, wb: openpyxl.Workbook) -> None:
