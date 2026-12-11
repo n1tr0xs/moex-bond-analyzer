@@ -41,7 +41,7 @@ class ExcelBook:
 
         self._center_worksheet(ws)
         self._auto_width(ws)
-
+        ws.auto_filter.ref = ws.dimensions # filter buttons
         self._save_with_retries(wb)
 
     def _center_worksheet(
