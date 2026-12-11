@@ -1,9 +1,21 @@
 import logging
-
+import sys
+from pathlib import Path
 from schemas import Bond, SearchCriteria
 
 
 logger = logging.getLogger("Utils")
+
+
+def resource_path(relative_path: str) -> Path:
+    if getattr(sys, 'frozen', False):
+        # Запуск из PyInstaller
+        base_path = Path(sys._MEIPASS)
+    else:
+        # Запуск исходного Python-кода
+        base_path = Path(__file__).resolve().parent
+
+    return base_path / relative_path
 
 
 def filter_bonds(bonds: list[Bond], criteria: SearchCriteria) -> list[Bond]:

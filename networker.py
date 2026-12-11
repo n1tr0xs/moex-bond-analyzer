@@ -2,6 +2,7 @@ import datetime
 import time
 import logging
 import requests
+import utils
 
 
 class NetWorker:
@@ -13,7 +14,7 @@ class NetWorker:
 
     def _create_session(self):
         session = requests.Session()
-        session.verify = "certs\\russian_trusted_root_ca_pem.crt"
+        session.verify = utils.resource_path("certs\\russian_trusted_root_ca_pem.crt")
 
         return session
 
