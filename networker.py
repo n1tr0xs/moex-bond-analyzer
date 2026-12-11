@@ -13,7 +13,7 @@ class NetWorker:
 
     def _create_session(self):
         session = requests.Session()
-        session.verify = "russian_trusted_root_ca_pem.crt"
+        session.verify = "certs\\russian_trusted_root_ca_pem.crt"
 
         return session
 
