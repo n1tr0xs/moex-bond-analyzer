@@ -37,7 +37,7 @@ jobs:
       
       - name: Build an app
         run: |
-          pyinstaller --noconfirm --clean --log-level FATAL --onedir --name "${env:BUILD_APP_NAME}" --noconsole main.py
+          pyinstaller --noconfirm --clean --log-level FATAL --onedir --name "${env:BUILD_APP_NAME}" --add-data "certs\russian_trusted_root_ca_pem.crt;certs" --noconsole main.py
       
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v4.3.3
