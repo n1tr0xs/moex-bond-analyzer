@@ -147,6 +147,11 @@ class Bond:
 
     @property
     def as_list(self) -> list:
+        qual_alias = {
+            None: "Неизвестно",
+            True: "Да",
+            False: "Нет",
+        }
         return [
             self.bond_name,
             self.ISIN,
@@ -165,7 +170,7 @@ class Bond:
             self.yield_to_maturity,
             self.face_unit,
             self.credit_score,
-            self.is_qual,
+            qual_alias[self.is_qual],
         ]
 
     @property
