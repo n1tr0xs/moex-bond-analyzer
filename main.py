@@ -270,7 +270,7 @@ class MainWindow(QMainWindow):
             QCoreApplication.translate("MainWindow", "MOEX Bonds Analyzer by n1tr0xs")
         )
         self.chargesLabel.setText(
-            QCoreApplication.translate("MainWindow", "Налоги и коммиссии")
+            QCoreApplication.translate("MainWindow", "Налоги и комиссии")
         )
         self.taxLabel.setText(
             QCoreApplication.translate("MainWindow", "Налог")

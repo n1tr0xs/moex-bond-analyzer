@@ -93,7 +93,7 @@ class Worker(QRunnable):
         self.emit_progress("Обработка данных с биржи...")
         bonds = self.moex_api.get_bonds()
 
-        self.emit_progress("Установка налога и коммиссии для облигаций...")
+        self.emit_progress("Установка налога и комиссии для облигаций...")
         for bond in bonds:
             bond.tax = self.search_criteria.tax
             bond.commission = self.search_criteria.commission
