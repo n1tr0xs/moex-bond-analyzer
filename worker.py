@@ -81,6 +81,7 @@ class Worker(QRunnable):
         """
         Does worker steps:
             - Receive bonds.
+            - Sets Tax and Commission for bonds.
             - Filter bonds.
             - Parse qualification requirements.
             - Parse credit scores.
@@ -91,6 +92,11 @@ class Worker(QRunnable):
 
         self.emit_progress("Обработка данных с биржи...")
         bonds = self.moex_api.get_bonds()
+
+        self.emit_progress("Установка налога и коммиссии для облигаций...")
+        for bond in bonds:
+            bond.tax = self.search_criteria.tax
+            bond.commission = self.search_criteria.commission
 
         self.emit_progress("Проверка облигаций соответствию условий...")
         bonds = utils.filter_bonds(bonds, self.search_criteria)

@@ -165,11 +165,11 @@ class MainWindow(QMainWindow):
 
         # Получать ли кредитный рейтинг выпуска
         self.parseCreditScoreCheckBox = QCheckBox()
-        self.parseCreditScoreCheckBox.setChecked(True) # checked by default
+        self.parseCreditScoreCheckBox.setChecked(True)  # checked by default
 
         # Получать ли данные по квалификации
         self.parseQualCheckBox = QCheckBox()
-        self.parseQualCheckBox.setChecked(True) # checked by default
+        self.parseQualCheckBox.setChecked(True)  # checked by default
 
         # Размещение
         self.checkBoxesLayout.addWidget(self.parseCreditScoreCheckBox, 0, 0)
@@ -227,8 +227,8 @@ class MainWindow(QMainWindow):
         :return: SearchCriteria object.
         :rtype: SearchCriteria
         """
-        min_yield = self.minBondYieldDoubleSpinBox.value() / 0.87
-        min_xirr = self.minBondXirrDoubleSpinBox.value() / 0.87
+        min_yield = self.minBondYieldDoubleSpinBox.value()
+        min_xirr = self.minBondXirrDoubleSpinBox.value()
         min_days = self.minDaysToMaturitySpinBox.value()
         max_days = self.maxDaysToMaturitySpinBox.value() or float("inf")
         tax = self.taxDoubleSpinBox.value() or 0
@@ -285,10 +285,10 @@ class MainWindow(QMainWindow):
             QCoreApplication.translate("MainWindow", "Линейная")
         )
         self.minBondYieldDoubleSpinBox.setToolTip(
-            QCoreApplication.translate("MainWindow", "Доходность без учета амортизации, формула: `((номинал + купонный доход) / цена - 1) / дней до погашения * 365 * 100`\nУчитывает налог 13%.")
+            QCoreApplication.translate("MainWindow", "Доходность без учета амортизации,\nформула: `((номинал + купонный доход) / цена - 1) / дней до погашения * 365 * 100`")
         )
         self.minBondXirrDoubleSpinBox.setToolTip(
-            QCoreApplication.translate("MainWindow", "Доходность с учетом амортизации, формула: `(((номинал + купонный доход) / цена) ** (365 / дней до погашения) - 1) * 100`\nУчитывает налог 13%.")
+            QCoreApplication.translate("MainWindow", "Доходность с учетом амортизации,\nформула: `(((номинал + купонный доход) / цена) ** (365 / дней до погашения) - 1) * 100`")
         )
         self.minBondXirrLabel.setText(
             QCoreApplication.translate("MainWindow", "Амортизационная")

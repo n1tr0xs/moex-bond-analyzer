@@ -28,8 +28,6 @@ class Bond:
     Bond class.
     """
 
-    BROKER_FEE = 0.25 / 100
-
     def __init__(
         self,
         ISIN: str,
@@ -47,6 +45,8 @@ class Bond:
         face_unit: str,
         credit_score: str | None = None,
         is_qual: bool | None = None,
+        tax: float = 0,
+        commission: float = 0,
     ):
         """
         Initialize Bond.
@@ -81,6 +81,10 @@ class Bond:
         :type credit_score: str | None
         :param is_qual: Qulified investors only bond.
         :type is_qual: bool | None
+        :param tax: Tax value
+        :type tax: float
+        :param commission: Commissions value
+        :type commission: float
         """
         self.ISIN: str = ISIN
         self.bond_type: str = bond_type
@@ -97,6 +101,8 @@ class Bond:
         self.face_unit: str = face_unit
         self.credit_score: str = credit_score
         self.is_qual: bool = is_qual
+        self.tax: float = tax
+        self.commission: float = commission
 
     @classmethod
     def from_list(cls, data: list):
@@ -166,14 +172,14 @@ class Bond:
     def broker_price(self) -> float:
         """
         Calculates bond price on broker.
-        Formula: (face_value * bond_price / 100 + ACI) * (1 + BROKER_FEE)
+        Formula: (face_value * bond_price / 100 + ACI) * (1 + commission)
 
         :return: Bond price on broker.
         :rtype: float
         """
         price = self.face_value * self.bond_price / 100  # no ACI
         price = price + self.ACI  # current market price
-        price *= 1 + self.BROKER_FEE  # including broker fee
+        price *= 1 + self.commission  # including commission
         return price
 
     @property
@@ -219,7 +225,7 @@ class Bond:
         :return: Total bond income.
         :rtype: float
         """
-        return self.face_value + self.coupons_income
+        return (self.face_value + self.coupons_income) * (1 - self.tax / 100)
 
     @property
     def yield_to_maturity(self) -> float:
