@@ -19,10 +19,10 @@ jobs:
     name: Build app
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.15"
 
@@ -40,7 +40,7 @@ jobs:
           pyinstaller --noconfirm --clean --log-level FATAL --onedir --name "${env:BUILD_APP_NAME}" --add-data "certs\russian_trusted_root_ca_pem.crt;certs" --noconsole main.py
       
       - name: Upload a Build Artifact
-        uses: actions/upload-artifact@v4.3.3
+        uses: actions/upload-artifact@v6
         with:
           name: App
           path: "dist"
@@ -53,7 +53,7 @@ jobs:
     steps:
       
       - name: Download builded app
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v6
         with:
           name: App
           path: .
