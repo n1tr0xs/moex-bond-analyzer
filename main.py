@@ -56,21 +56,50 @@ class MainWindow(QMainWindow):
         central.setLayout(self.centralLayout)
         self.setCentralWidget(central)
 
+        self.createChargesLayout()
         self.createProfitLayout()
         self.createDaysToMaturityLayout()
         self.createCheckBoxesLayout()
         self.createButtonsLayout()
         self.progressLabel = QLabel()
 
-        self.centralLayout.addLayout(self.profiLayout, 0, 0)
-        self.centralLayout.addLayout(self.daysToMaturityLayout, 1, 0)
-        self.centralLayout.addLayout(self.checkBoxesLayout, 2, 0)
-        self.centralLayout.addLayout(self.buttonsLayout, 3, 0)
-        self.centralLayout.addWidget(self.progressLabel, 4, 0)
+        self.centralLayout.addLayout(self.chargesLayout, 0, 0)
+        self.centralLayout.addLayout(self.profiLayout, 1, 0)
+        self.centralLayout.addLayout(self.daysToMaturityLayout, 2, 0)
+        self.centralLayout.addLayout(self.checkBoxesLayout, 3, 0)
+        self.centralLayout.addLayout(self.buttonsLayout, 4, 0)
+        self.centralLayout.addWidget(self.progressLabel, 5, 0)
 
         self.retranslateUi()
         self.adjustSize()
         self.setFixedSize(self.sizeHint())
+
+    def createChargesLayout(self) -> None:
+        # Налоги и комиссии
+        self.chargesLayout = QGridLayout()
+        self.chargesLabel = QLabel()
+        self.chargesLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        # Налог
+        self.taxLabel = QLabel()
+        self.taxLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.taxDoubleSpinBox = QDoubleSpinBox()
+        self.taxDoubleSpinBox.setMinimum(0)
+        self.taxDoubleSpinBox.setMaximum(10**10)
+
+        # Комиссия брокера
+        self.commissionLabel = QLabel()
+        self.commissionLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.commissionDoubleSpinBox = QDoubleSpinBox()
+        self.commissionDoubleSpinBox.setMinimum(0)
+        self.commissionDoubleSpinBox.setMaximum(10**10)
+
+        # Размещение
+        self.chargesLayout.addWidget(self.chargesLabel, 0, 0, 1, 2)
+        self.chargesLayout.addWidget(self.taxLabel, 1, 0)
+        self.chargesLayout.addWidget(self.commissionLabel, 1, 1)
+        self.chargesLayout.addWidget(self.taxDoubleSpinBox, 2, 0)
+        self.chargesLayout.addWidget(self.commissionDoubleSpinBox, 2, 1)
 
     def createProfitLayout(self) -> None:
         # Доходность
@@ -233,6 +262,15 @@ class MainWindow(QMainWindow):
     def retranslateUi(self):
         self.setWindowTitle(
             QCoreApplication.translate("MainWindow", "MOEX Bonds Analyzer by n1tr0xs")
+        )
+        self.chargesLabel.setText(
+            QCoreApplication.translate("MainWindow", "Налоги и коммиссии")
+        )
+        self.taxLabel.setText(
+            QCoreApplication.translate("MainWindow", "Налог")
+        )
+        self.commissionLabel.setText(
+            QCoreApplication.translate("MainWindow", "Комиссия")
         )
         self.minBondProfitLabel.setText(
             QCoreApplication.translate("MainWindow", "Минимальная доходность")
