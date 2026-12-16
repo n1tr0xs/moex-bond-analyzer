@@ -86,6 +86,7 @@ class MainWindow(QMainWindow):
         self.taxDoubleSpinBox = QDoubleSpinBox()
         self.taxDoubleSpinBox.setMinimum(0)
         self.taxDoubleSpinBox.setMaximum(10**10)
+        self.taxDoubleSpinBox.setValue(13)
 
         # Комиссия брокера
         self.commissionLabel = QLabel()
@@ -93,6 +94,7 @@ class MainWindow(QMainWindow):
         self.commissionDoubleSpinBox = QDoubleSpinBox()
         self.commissionDoubleSpinBox.setMinimum(0)
         self.commissionDoubleSpinBox.setMaximum(10**10)
+        self.commissionDoubleSpinBox.setValue(0.25)
 
         # Размещение
         self.chargesLayout.addWidget(self.chargesLabel, 0, 0, 1, 2)
