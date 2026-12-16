@@ -19,6 +19,8 @@ class SearchCriteria:
     min_days_to_maturity: float = 1
     max_days_to_maturity: float = float("inf")
     face_units: list[str] | None = ("SUR",)  # Use None if don't care about face unit
+    tax: float = 0
+    commission: float = 0
 
 
 class Bond:

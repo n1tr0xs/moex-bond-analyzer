@@ -231,6 +231,8 @@ class MainWindow(QMainWindow):
         min_xirr = self.minBondXirrDoubleSpinBox.value() / 0.87
         min_days = self.minDaysToMaturitySpinBox.value()
         max_days = self.maxDaysToMaturitySpinBox.value() or float("inf")
+        tax = self.taxDoubleSpinBox.value() or 0
+        commission = self.commissionDoubleSpinBox.value() or 0
 
         return SearchCriteria(
             min_bond_yield=min_yield,
@@ -238,6 +240,8 @@ class MainWindow(QMainWindow):
             min_days_to_maturity=min_days,
             max_days_to_maturity=max_days,
             face_units=None,
+            tax=tax,
+            commission=commission,
         )
 
     def on_file_ready(self, file_name: str):
