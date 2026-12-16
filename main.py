@@ -134,9 +134,11 @@ class MainWindow(QMainWindow):
 
         # Получать ли кредитный рейтинг выпуска
         self.parseCreditScoreCheckBox = QCheckBox()
+        self.parseCreditScoreCheckBox.setChecked(True) # checked by default
 
         # Получать ли данные по квалификации
         self.parseQualCheckBox = QCheckBox()
+        self.parseQualCheckBox.setChecked(True) # checked by default
 
         # Размещение
         self.checkBoxesLayout.addWidget(self.parseCreditScoreCheckBox, 0, 0)
