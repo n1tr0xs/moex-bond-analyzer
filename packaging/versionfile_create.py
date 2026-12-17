@@ -12,5 +12,6 @@ pyinstaller_versionfile.create_versionfile(
     internal_name="MOEX Bond Analyzer by n1tr0xs",
     legal_copyright="© n1tr0xs. All rights reserved.",
     original_filename="MOEX Bond Analyzer by n1tr0xs.exe",
-    product_name="MOEX Bond Analyzer by n1tr0xs"
+    product_name="MOEX Bond Analyzer by n1tr0xs",
+    translations=[1049, 1200],  # Russian (https://learn.microsoft.com/en-us/windows/win32/menurc/versioninfo-resource#:~:text=One%20of%20the%20following%20language%20codes)
 )

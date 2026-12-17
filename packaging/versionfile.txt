@@ -39,6 +39,6 @@ VSVersionInfo(
         StringStruct(u'ProductName', u'MOEX Bond Analyzer by n1tr0xs'),
         StringStruct(u'ProductVersion', u'0.1.8.3')])
       ]),
-    VarFileInfo([VarStruct(u'Translation', [1033, 1200])])
+    VarFileInfo([VarStruct(u'Translation', [1049, 1200])])
   ]
 )
