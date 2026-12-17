@@ -13,7 +13,7 @@ def resource_path(relative_path: str) -> Path:
         base_path = Path(sys._MEIPASS)
     else:
         # Запуск исходного Python-кода
-        base_path = Path(__file__).resolve().parent
+        base_path = Path(__file__).resolve().parent.parent
 
     return base_path / relative_path
 
