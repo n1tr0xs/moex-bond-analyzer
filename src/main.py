@@ -21,7 +21,9 @@ from PySide6.QtWidgets import (
 
 from schemas import SearchCriteria
 from worker import Worker
-
+from updater.update_checker import check_for_updates
+from updater.worker import Worker as UpdateWorker
+from update_dialog import UpdateDialog
 
 # Setting up logging.
 logging.basicConfig(
@@ -70,9 +72,23 @@ class MainWindow(QMainWindow):
         self.centralLayout.addLayout(self.buttonsLayout, 4, 0)
         self.centralLayout.addWidget(self.progressLabel, 5, 0)
 
+        self.start_update_check()
+
         self.retranslateUi()
         self.adjustSize()
         self.setFixedSize(self.sizeHint())
+
+    def start_update_check(self) -> None:
+        worker = UpdateWorker(check_for_updates)
+        worker.signals.finished.connect(self.on_update_check_finished)
+        QThreadPool.globalInstance().start(worker)
+
+    def on_update_check_finished(self, release) -> None:
+        if not release:
+            return
+
+        self.update_dialog = UpdateDialog(release, self)
+        self.update_dialog.show()
 
     def createChargesLayout(self) -> None:
         # Налоги и комиссии
