@@ -32,7 +32,7 @@ class UpdateDialog(QDialog):
         mainLayout.addWidget(self.openReleaseButton)
 
         self.openReleaseButton.clicked.connect(self.open_release)
-        
+
         self.retranslateUi()
         self.adjustSize()
         self.setFixedSize(self.sizeHint())

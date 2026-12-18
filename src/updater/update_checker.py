@@ -4,12 +4,14 @@ from packaging.version import Version
 
 from .version import APP_VERSION, REPO_OWNER, REPO_NAME, RELEASE_ASSET
 
+
 @dataclass(frozen=True)
 class ReleaseInfo:
     version: str
     release_url: str
     download_url: str
     notes: str
+
 
 def get_latest_release():
     api_url = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}/releases/latest"
@@ -36,6 +38,7 @@ def get_latest_release():
         download_url=asset["browser_download_url"],
         notes=data.get("body", "")
     )
+
 
 def check_for_updates():
     release = get_latest_release()

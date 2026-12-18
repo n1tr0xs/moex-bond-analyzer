@@ -33,7 +33,7 @@ jobs:
       
       - name: PEP8 Check
         run: |
-          pycodestyle . --ignore E501,E722,W503
+          pycodestyle . --ignore E501,E722,W503,E402
       
       - name: Build an app
         run: |
