@@ -2,11 +2,20 @@
 # Posted by Olgierd Wiśniewski, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-12-17, License - CC BY-SA 4.0
 
+import sys
+from pathlib import Path
 import pyinstaller_versionfile
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+SRC_DIR = PROJECT_ROOT / "src"
+
+sys.path.insert(0, str(SRC_DIR))
+from updater.version import APP_VERSION
 
 pyinstaller_versionfile.create_versionfile(
     output_file="packaging/versionfile.txt",
-    version="0.1.9",
+    version=APP_VERSION,
     company_name="n1tr0xs",
     file_description="MOEX Bond Analyzer by n1tr0xs",
     internal_name="MOEX Bond Analyzer by n1tr0xs",
