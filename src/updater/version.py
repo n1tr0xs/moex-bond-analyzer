@@ -1,4 +1,4 @@
-APP_VERSION = "0.1.9"
+APP_VERSION = "0.2.0"
 REPO_OWNER = "n1tr0xs"
 REPO_NAME = "moex-bond-analyzer"
 RELEASE_ASSET = "moex-bond-analyzer.zip"
