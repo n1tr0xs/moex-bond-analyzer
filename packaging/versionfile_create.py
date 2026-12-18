@@ -6,7 +6,7 @@ import pyinstaller_versionfile
 
 pyinstaller_versionfile.create_versionfile(
     output_file="packaging/versionfile.txt",
-    version="0.1.8.3",
+    version="0.1.9",
     company_name="n1tr0xs",
     file_description="MOEX Bond Analyzer by n1tr0xs",
     internal_name="MOEX Bond Analyzer by n1tr0xs",
