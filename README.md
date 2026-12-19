@@ -7,7 +7,7 @@
 4. Нажмите Старт.
 5. После окончания анализа вы можете открыть отчет в Excel при помощи кнопки "Открыть файл отчета".
 
-<img width="416" height="378" alt="image" src="https://github.com/user-attachments/assets/0cb28796-d851-436d-80a5-505ecb4fbf19" />
+<p align="center"><img width="416" height="378" alt="image" src="https://github.com/user-attachments/assets/0cb28796-d851-436d-80a5-505ecb4fbf19" /></p>
 
 
 # Используемые ресурсы
