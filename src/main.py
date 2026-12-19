@@ -18,7 +18,9 @@ from PySide6.QtWidgets import (
     QWidget,
     QCheckBox,
 )
+from PySide6.QtGui import QIcon
 
+from utils import resource_path
 from schemas import SearchCriteria
 from worker import Worker
 from updater.update_checker import check_for_updates
@@ -50,6 +52,8 @@ class MainWindow(QMainWindow):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+
+        self.setWindowIcon(QIcon(resource_path("assets/icon.png")))
 
         self.threadpool = QThreadPool.globalInstance()
 
@@ -347,6 +351,7 @@ class MainWindow(QMainWindow):
 if __name__ == "__main__":
     app = QApplication([])
     app.setStyle("Fusion")
+    app.setWindowIcon(QIcon(resource_path("assets/icon.png")))
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
