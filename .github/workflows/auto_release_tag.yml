@@ -29,7 +29,7 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller pycodestyle
+          pip install -r requirements.txt pyinstaller pycodestyle pillow
       
       - name: PEP8 Check
         run: |
