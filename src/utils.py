@@ -7,15 +7,26 @@ from schemas import Bond, SearchCriteria
 logger = logging.getLogger("Utils")
 
 
-def resource_path(relative_path: str) -> Path:
+def resource_path(relative_path: str) -> str:
+    """
+    Return the absolute path to a resource file.
+
+    Supports both regular Python execution and applications bundled
+    with PyInstaller.
+
+    :param relative_path: Path to the resource relative to the project root.
+    :type relative_path: str
+    :return: Absolute path to the requested resource.
+    :rtype: str
+    """
     if getattr(sys, 'frozen', False):
-        # Запуск из PyInstaller
+        # Run from PyInstaller
         base_path = Path(sys._MEIPASS)
     else:
-        # Запуск исходного Python-кода
+        # Run from source
         base_path = Path(__file__).resolve().parent.parent
 
-    return base_path / relative_path
+    return str(base_path / relative_path)
 
 
 def filter_bonds(bonds: list[Bond], criteria: SearchCriteria) -> list[Bond]:
