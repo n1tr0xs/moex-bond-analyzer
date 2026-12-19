@@ -17,7 +17,7 @@ class UpdateDialog(QDialog):
 
     def __init__(self, release, parent=None):
         super().__init__(parent)
-        
+
         self.setWindowIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
 
         self.release = release
