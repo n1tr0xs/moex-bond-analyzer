@@ -5,6 +5,8 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTextBrowser,
+    QApplication,
+    QStyle
 )
 
 from PySide6.QtGui import QDesktopServices
@@ -15,6 +17,8 @@ class UpdateDialog(QDialog):
 
     def __init__(self, release, parent=None):
         super().__init__(parent)
+        
+        self.setWindowIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
 
         self.release = release
 
