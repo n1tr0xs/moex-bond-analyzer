@@ -70,7 +70,7 @@ class MOEX_API(NetWorker):
         securities = json.get("securities", {}).get("data", {})
         return {item[0]: item for item in securities}
 
-    def check_bond_qual(self, ISIN: str, default='Неизвестно') -> Any:
+    def check_bond_qual(self, ISIN: str) -> Any:
         """
         Returns qualification requirements for given bond.
 
@@ -94,7 +94,6 @@ class MOEX_API(NetWorker):
         except Exception as e:
             self.logger.warning(f"Не удалось получить данные по требованиям к квалификации {ISIN}.")
             self.logger.exception(e)
-        return default
 
 
 if __name__ == "__main__":
