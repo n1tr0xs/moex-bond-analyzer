@@ -235,7 +235,7 @@ class MainWindow(QMainWindow):
         )
 
         worker.signals.progress.connect(self.progressLabel.setText)
-
+        worker.signals.error.connect(self.progressLabel.setText)
         worker.signals.finished.connect(self.on_file_ready)
 
         self.threadpool.start(worker)
