@@ -73,7 +73,8 @@ jobs:
           gh release create "${tag}" \
               --repo="${GITHUB_REPOSITORY}" \
               --title="${GITHUB_REPOSITORY#*/} ${tag}" \
-              --generate-notes
+              --generate-notes \
+              --prerelease
       
       - name: Upload asset
         run: |
