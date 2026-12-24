@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QIcon
 
-from utils import resource_path, hide_splash_screen
+from utils import resource_path
 from schemas import SearchCriteria
 from worker import Worker
 from updater.update_checker import check_for_updates
@@ -353,7 +353,5 @@ if __name__ == "__main__":
     app.setStyle("Fusion")
     app.setWindowIcon(QIcon(resource_path("assets/icon.png")))
     window = MainWindow()
-    hide_splash_screen()
     window.show()
-    window.activateWindow()
     sys.exit(app.exec())
