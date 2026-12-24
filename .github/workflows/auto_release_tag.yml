@@ -43,7 +43,6 @@ jobs:
           --add-data "assets/icon.png;assets" `
           --version-file "packaging/versionfile.txt" `
           --icon "assets/icon.ico" `
-          --splash "assets/icon.png" `
           "src/main.py"
       
       - name: Upload a Build Artifact
