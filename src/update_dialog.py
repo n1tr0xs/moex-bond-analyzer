@@ -28,7 +28,7 @@ class UpdateDialog(QDialog):
         mainLayout.addWidget(self.versionLabel)
 
         self.notesViewer = QTextBrowser()
-        self.notesViewer.setPlainText(release.notes)
+        self.notesViewer.setMarkdown(release.notes)
         mainLayout.addWidget(self.notesViewer)
 
         self.openReleaseButton = QPushButton()
