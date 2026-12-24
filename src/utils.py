@@ -6,6 +6,7 @@ from schemas import Bond, SearchCriteria
 
 logger = logging.getLogger("Utils")
 
+
 def hide_splash_screen() -> None:
     """
     Hides splash screen on runtime.
@@ -13,6 +14,7 @@ def hide_splash_screen() -> None:
     if getattr(sys, 'frozen', False):
         import pyi_splash
         pyi_splash.close()
+
 
 def resource_path(relative_path: str) -> str:
     """
