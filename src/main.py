@@ -1,10 +1,11 @@
 ﻿import os
 import sys
 from subprocess import Popen
+from pathlib import Path
 import datetime
 import logging
 
-from PySide6.QtCore import QCoreApplication, Qt, QThreadPool
+from PySide6.QtCore import QCoreApplication, Qt, QThreadPool, QUrl
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -17,7 +18,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PySide6.QtGui import QIcon, QAction
+from PySide6.QtGui import QIcon, QAction, QDesktopServices
 
 from utils import resource_path
 from schemas import SearchCriteria
@@ -289,16 +290,28 @@ class MainWindow(QMainWindow):
         Popen(["explorer", f"/select,{os.path.abspath(self.report_file)}"])
 
     def open_report(self) -> None:
-        if not hasattr(self, 'report_file'):
+        if not hasattr(self, "report_file"):
             return
-        os.startfile(os.path.abspath(self.report_file))
+
+        path = Path(self.report_file).resolve()
+
+        if not path.is_file():
+            logger.error(f"Файл отчета не найден: {path}")
+            self.progressLabel.setText("Файл отчёта не найден")
+            return
+
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            logger.error(f"Не удалось открыть файл отчета: {path}")
+            self.progressLabel.setText("Не удалось открыть файл отчёта")
 
     def set_ui_enabled(self, flag: bool) -> None:
         self.parseCreditScoreCheckBox.setEnabled(flag)
         self.parseQualCheckBox.setEnabled(flag)
         self.startWorkButton.setEnabled(flag)
-        self.showFileButton.setEnabled(flag)
-        self.openFileButton.setEnabled(flag)
+
+        if flag and hasattr(self, "report_file"):
+            self.showFileButton.setEnabled(flag)
+            self.openFileButton.setEnabled(flag)
 
     def retranslateUi(self):
         self.setWindowTitle(
