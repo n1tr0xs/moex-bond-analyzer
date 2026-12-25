@@ -1,6 +1,7 @@
-import logging
 import sys
+import logging
 from pathlib import Path
+
 from schemas import Bond, SearchCriteria
 
 

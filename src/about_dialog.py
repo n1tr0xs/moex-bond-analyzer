@@ -1,11 +1,11 @@
 from PySide6.QtWidgets import (
-    QDialog,
-    QVBoxLayout,
-    QLabel,
-    QPushButton,
     QApplication,
-    QStyle,
+    QDialog,
+    QLabel,
     QMessageBox,
+    QPushButton,
+    QStyle,
+    QVBoxLayout,
 )
 from PySide6.QtCore import QCoreApplication, QThreadPool
 

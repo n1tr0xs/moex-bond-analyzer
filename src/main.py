@@ -7,17 +7,15 @@ import logging
 from PySide6.QtCore import QCoreApplication, Qt, QThreadPool
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QDoubleSpinBox,
+    QGridLayout,
     QLabel,
+    QMainWindow,
     QPushButton,
     QSpinBox,
-    QWidget,
-    QMainWindow,
-    QGridLayout,
-    QApplication,
-    QWidget,
-    QCheckBox,
     QVBoxLayout,
+    QWidget,
 )
 from PySide6.QtGui import QIcon, QAction
 

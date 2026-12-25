@@ -1,12 +1,11 @@
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
-    QVBoxLayout,
-    QGridLayout,
     QLabel,
     QPushButton,
+    QStyle,
     QTextBrowser,
-    QApplication,
-    QStyle
+    QVBoxLayout,
 )
 
 from PySide6.QtGui import QDesktopServices
@@ -18,9 +17,9 @@ class UpdateDialog(QDialog):
     def __init__(self, release, parent=None):
         super().__init__(parent)
 
-        self.setWindowIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
-
         self.release = release
+
+        self.setWindowIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
 
         mainLayout = QVBoxLayout(self)
 
