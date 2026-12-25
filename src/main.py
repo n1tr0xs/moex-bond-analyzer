@@ -61,12 +61,12 @@ class MainWindow(QMainWindow):
         central.setLayout(self.centralLayout)
         self.setCentralWidget(central)
 
-        self.createMenuBar()
-        self.createChargesLayout()
-        self.createProfitLayout()
-        self.createDaysToMaturityLayout()
-        self.createCheckBoxesLayout()
-        self.createButtonsLayout()
+        self.create_menu_bar()
+        self.create_charges_layout()
+        self.create_profit_layout()
+        self.create_days_to_maturity_layout()
+        self.create_checkboxes_layout()
+        self.create_buttons_layout()
         self.progressLabel = QLabel()
 
         self.centralLayout.addLayout(self.chargesLayout, 0, 0)
@@ -80,148 +80,7 @@ class MainWindow(QMainWindow):
         self.adjustSize()
         self.setFixedSize(self.sizeHint())
 
-    def createMenuBar(self) -> None:
-        menubar = self.menuBar()
-
-        # File
-        self.fileMenu = menubar.addMenu("")
-
-        self.exitAction = QAction("")
-        self.exitAction.triggered.connect(self.close)
-
-        self.fileMenu.addAction(self.exitAction)
-
-        # About
-        self.helpMenu = menubar.addMenu("")
-
-        self.aboutAction = QAction("")
-        self.aboutAction.triggered.connect(self.show_about)
-
-        self.helpMenu.addAction(self.aboutAction)
-
-    def show_about(self) -> None:
-        AboutDialog(self).show()
-
-    def createChargesLayout(self) -> None:
-        # Налоги и комиссии
-        self.chargesLayout = QGridLayout()
-        self.chargesLabel = QLabel()
-        self.chargesLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        # Налог
-        self.taxLabel = QLabel()
-        self.taxLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.taxDoubleSpinBox = QDoubleSpinBox()
-        self.taxDoubleSpinBox.setMinimum(0)
-        self.taxDoubleSpinBox.setMaximum(10**10)
-        self.taxDoubleSpinBox.setValue(13)
-
-        # Комиссия брокера
-        self.commissionLabel = QLabel()
-        self.commissionLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.commissionDoubleSpinBox = QDoubleSpinBox()
-        self.commissionDoubleSpinBox.setMinimum(0)
-        self.commissionDoubleSpinBox.setMaximum(10**10)
-        self.commissionDoubleSpinBox.setValue(0.25)
-
-        # Размещение
-        self.chargesLayout.addWidget(self.chargesLabel, 0, 0, 1, 2)
-        self.chargesLayout.addWidget(self.taxLabel, 1, 0)
-        self.chargesLayout.addWidget(self.commissionLabel, 1, 1)
-        self.chargesLayout.addWidget(self.taxDoubleSpinBox, 2, 0)
-        self.chargesLayout.addWidget(self.commissionDoubleSpinBox, 2, 1)
-
-    def createProfitLayout(self) -> None:
-        # Доходность
-        self.profitLayout = QGridLayout()
-
-        # "Минимальная доходность"
-        self.minBondProfitLabel = QLabel()
-        self.minBondProfitLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        # Линейная
-        self.minBondYieldLabel = QLabel()
-        self.minBondYieldLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.minBondYieldDoubleSpinBox = QDoubleSpinBox()
-        self.minBondYieldDoubleSpinBox.setMinimum(0)
-        self.minBondYieldDoubleSpinBox.setMaximum(10**10)
-
-        # Амортизационная
-        self.minBondXirrLabel = QLabel()
-        self.minBondXirrLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.minBondXirrDoubleSpinBox = QDoubleSpinBox()
-        self.minBondXirrDoubleSpinBox.setMinimum(0)
-        self.minBondXirrDoubleSpinBox.setMaximum(10**10)
-
-        # Размещение
-        self.profitLayout.addWidget(self.minBondProfitLabel, 0, 0, 1, 2)
-        self.profitLayout.addWidget(self.minBondYieldLabel, 1, 0)
-        self.profitLayout.addWidget(self.minBondXirrLabel, 1, 1)
-        self.profitLayout.addWidget(self.minBondYieldDoubleSpinBox, 2, 0)
-        self.profitLayout.addWidget(self.minBondXirrDoubleSpinBox, 2, 1)
-
-    def createDaysToMaturityLayout(self) -> None:
-        # "Дней до погашения"
-        self.daysToMaturityLayout = QGridLayout()
-
-        self.daysToMaturityLabel = QLabel()
-        self.daysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        # Минимум дней до погашения
-        self.minDaysToMaturityLabel = QLabel()
-        self.minDaysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.minDaysToMaturitySpinBox = QSpinBox()
-        self.minDaysToMaturitySpinBox.setMinimum(0)
-        self.minDaysToMaturitySpinBox.setMaximum(10**6)
-        # Максимум дней до погашения
-        self.maxDaysToMaturityLabel = QLabel()
-        self.maxDaysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.maxDaysToMaturitySpinBox = QSpinBox()
-        self.maxDaysToMaturitySpinBox.setMinimum(0)
-        self.maxDaysToMaturitySpinBox.setMaximum(10**6)
-
-        # Размещение
-        self.daysToMaturityLayout.addWidget(self.daysToMaturityLabel, 0, 0, 1, 2)
-        self.daysToMaturityLayout.addWidget(self.minDaysToMaturityLabel, 1, 0)
-        self.daysToMaturityLayout.addWidget(self.maxDaysToMaturityLabel, 1, 1)
-        self.daysToMaturityLayout.addWidget(self.minDaysToMaturitySpinBox, 2, 0)
-        self.daysToMaturityLayout.addWidget(self.maxDaysToMaturitySpinBox, 2, 1)
-
-    def createCheckBoxesLayout(self) -> None:
-        # Дополнительная информация
-        self.checkBoxesLayout = QGridLayout()
-
-        # Получать ли кредитный рейтинг выпуска
-        self.parseCreditScoreCheckBox = QCheckBox()
-        self.parseCreditScoreCheckBox.setChecked(True)  # checked by default
-
-        # Получать ли данные по квалификации
-        self.parseQualCheckBox = QCheckBox()
-        self.parseQualCheckBox.setChecked(True)  # checked by default
-
-        # Размещение
-        self.checkBoxesLayout.addWidget(self.parseCreditScoreCheckBox, 0, 0)
-        self.checkBoxesLayout.addWidget(self.parseQualCheckBox, 0, 1)
-
-    def createButtonsLayout(self) -> None:
-        # Кнопки
-        self.buttonsLayout = QGridLayout()
-        # Кнопка "Старт"
-        self.startWorkButton = QPushButton()
-        self.startWorkButton.clicked.connect(self.startWork)
-        # Кнопка "Показать файл"
-        self.showFileButton = QPushButton()
-        self.showFileButton.setEnabled(False)
-        # Кнопка "Открыть файл"
-        self.openFileButton = QPushButton()
-        self.openFileButton.setEnabled(False)
-
-        # Размещение
-        self.buttonsLayout.addWidget(self.startWorkButton, 0, 0, 1, 2)
-        self.buttonsLayout.addWidget(self.showFileButton, 1, 0)
-        self.buttonsLayout.addWidget(self.openFileButton, 1, 1)
-
-    def startWork(self):
+    def start_work(self):
         """
         Starts worker with data from input fields.
         """
@@ -232,14 +91,14 @@ class MainWindow(QMainWindow):
         self.showFileButton.setEnabled(False)
         self.openFileButton.setEnabled(False)
 
-        parseCreditScore = self.parseCreditScoreCheckBox.isChecked()
-        parseQual = self.parseQualCheckBox.isChecked()
+        is_parse_credit_score = self.parseCreditScoreCheckBox.isChecked()
+        is_parse_qualification = self.parseQualCheckBox.isChecked()
 
         search_criteria = self.get_search_criteria()
         worker = Worker(
             search_criteria,
-            should_parse_credit_score=parseCreditScore,
-            should_parse_qual=parseQual,
+            should_parse_credit_score=is_parse_credit_score,
+            should_parse_qual=is_parse_qualification,
         )
 
         worker.signals.progress.connect(self.progressLabel.setText)
@@ -272,6 +131,145 @@ class MainWindow(QMainWindow):
             commission=commission,
         )
 
+    def create_menu_bar(self) -> None:
+        menubar = self.menuBar()
+        # File
+        self.fileMenu = menubar.addMenu("")
+
+        self.exitAction = QAction("")
+        self.exitAction.triggered.connect(self.close)
+
+        self.fileMenu.addAction(self.exitAction)
+
+        # About
+        self.helpMenu = menubar.addMenu("")
+
+        self.aboutAction = QAction("")
+        self.aboutAction.triggered.connect(self.show_about)
+
+        self.helpMenu.addAction(self.aboutAction)
+
+    def show_about(self) -> None:
+        AboutDialog(self).show()
+
+    def create_charges_layout(self) -> None:
+        # Налоги и комиссии
+        self.chargesLayout = QGridLayout()
+        self.chargesLabel = QLabel()
+        self.chargesLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        # Налог
+        self.taxLabel = QLabel()
+        self.taxLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.taxDoubleSpinBox = QDoubleSpinBox()
+        self.taxDoubleSpinBox.setMinimum(0)
+        self.taxDoubleSpinBox.setValue(13)
+
+        # Комиссия брокера
+        self.commissionLabel = QLabel()
+        self.commissionLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.commissionDoubleSpinBox = QDoubleSpinBox()
+        self.commissionDoubleSpinBox.setMinimum(0)
+        self.commissionDoubleSpinBox.setValue(0.25)
+
+        # Размещение
+        self.chargesLayout.addWidget(self.chargesLabel, 0, 0, 1, 2)
+        self.chargesLayout.addWidget(self.taxLabel, 1, 0)
+        self.chargesLayout.addWidget(self.commissionLabel, 1, 1)
+        self.chargesLayout.addWidget(self.taxDoubleSpinBox, 2, 0)
+        self.chargesLayout.addWidget(self.commissionDoubleSpinBox, 2, 1)
+
+    def create_profit_layout(self) -> None:
+        # Доходность
+        self.profitLayout = QGridLayout()
+
+        # "Минимальная доходность"
+        self.minBondProfitLabel = QLabel()
+        self.minBondProfitLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        # Линейная
+        self.minBondYieldLabel = QLabel()
+        self.minBondYieldLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.minBondYieldDoubleSpinBox = QDoubleSpinBox()
+        self.minBondYieldDoubleSpinBox.setMinimum(0)
+        self.minBondYieldDoubleSpinBox.setMaximum(10**10)
+
+        # Амортизационная
+        self.minBondXirrLabel = QLabel()
+        self.minBondXirrLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.minBondXirrDoubleSpinBox = QDoubleSpinBox()
+        self.minBondXirrDoubleSpinBox.setMinimum(0)
+        self.minBondXirrDoubleSpinBox.setMaximum(10**10)
+
+        # Размещение
+        self.profitLayout.addWidget(self.minBondProfitLabel, 0, 0, 1, 2)
+        self.profitLayout.addWidget(self.minBondYieldLabel, 1, 0)
+        self.profitLayout.addWidget(self.minBondXirrLabel, 1, 1)
+        self.profitLayout.addWidget(self.minBondYieldDoubleSpinBox, 2, 0)
+        self.profitLayout.addWidget(self.minBondXirrDoubleSpinBox, 2, 1)
+
+    def create_days_to_maturity_layout(self) -> None:
+        # "Дней до погашения"
+        self.daysToMaturityLayout = QGridLayout()
+
+        self.daysToMaturityLabel = QLabel()
+        self.daysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        # Минимум дней до погашения
+        self.minDaysToMaturityLabel = QLabel()
+        self.minDaysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.minDaysToMaturitySpinBox = QSpinBox()
+        self.minDaysToMaturitySpinBox.setMinimum(0)
+        self.minDaysToMaturitySpinBox.setMaximum(10**6)
+        # Максимум дней до погашения
+        self.maxDaysToMaturityLabel = QLabel()
+        self.maxDaysToMaturityLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.maxDaysToMaturitySpinBox = QSpinBox()
+        self.maxDaysToMaturitySpinBox.setMinimum(0)
+        self.maxDaysToMaturitySpinBox.setMaximum(10**6)
+
+        # Размещение
+        self.daysToMaturityLayout.addWidget(self.daysToMaturityLabel, 0, 0, 1, 2)
+        self.daysToMaturityLayout.addWidget(self.minDaysToMaturityLabel, 1, 0)
+        self.daysToMaturityLayout.addWidget(self.maxDaysToMaturityLabel, 1, 1)
+        self.daysToMaturityLayout.addWidget(self.minDaysToMaturitySpinBox, 2, 0)
+        self.daysToMaturityLayout.addWidget(self.maxDaysToMaturitySpinBox, 2, 1)
+
+    def create_checkboxes_layout(self) -> None:
+        # Дополнительная информация
+        self.checkBoxesLayout = QGridLayout()
+
+        # Получать ли кредитный рейтинг выпуска
+        self.parseCreditScoreCheckBox = QCheckBox()
+        self.parseCreditScoreCheckBox.setChecked(True)  # checked by default
+
+        # Получать ли данные по квалификации
+        self.parseQualCheckBox = QCheckBox()
+        self.parseQualCheckBox.setChecked(True)  # checked by default
+
+        # Размещение
+        self.checkBoxesLayout.addWidget(self.parseCreditScoreCheckBox, 0, 0)
+        self.checkBoxesLayout.addWidget(self.parseQualCheckBox, 0, 1)
+
+    def create_buttons_layout(self) -> None:
+        # Кнопки
+        self.buttonsLayout = QGridLayout()
+        # Кнопка "Старт"
+        self.startWorkButton = QPushButton()
+        self.startWorkButton.clicked.connect(self.start_work)
+        # Кнопка "Показать файл"
+        self.showFileButton = QPushButton()
+        self.showFileButton.clicked.connect(self.show_report)
+        self.showFileButton.setEnabled(False)
+        # Кнопка "Открыть файл"
+        self.openFileButton = QPushButton()
+        self.openFileButton.clicked.connect(self.open_report)
+        self.openFileButton.setEnabled(False)
+        # Размещение
+        self.buttonsLayout.addWidget(self.startWorkButton, 0, 0, 1, 2)
+        self.buttonsLayout.addWidget(self.showFileButton, 1, 0)
+        self.buttonsLayout.addWidget(self.openFileButton, 1, 1)
+
     def on_file_ready(self, file_name: str):
         """
         Handler for worker finished.
@@ -282,16 +280,23 @@ class MainWindow(QMainWindow):
         :param file_name: name of file to highlight in explorer.
         :type file_name: str
         """
-        cmd = f"explorer /select,{file_name}"
-
-        self.showFileButton.clicked.connect(lambda: Popen(cmd))
-        self.openFileButton.clicked.connect(lambda: os.startfile(file_name))
+        self.report_file = file_name
 
         self.parseCreditScoreCheckBox.setEnabled(True)
         self.parseQualCheckBox.setEnabled(True)
         self.startWorkButton.setEnabled(True)
         self.showFileButton.setEnabled(True)
         self.openFileButton.setEnabled(True)
+
+    def show_report(self, file_name: str) -> None:
+        if not hasattr(self, 'report_file'):
+            return
+        Popen(["explorer", f"/select,{self.report_file}"])
+
+    def open_report(self, file_name: str) -> None:
+        if not hasattr(self, 'report_file'):
+            return
+        os.startfile(os.path.abspath(self.report_file))
 
     def retranslateUi(self):
         self.setWindowTitle(
@@ -360,7 +365,6 @@ class MainWindow(QMainWindow):
         self.exitAction.setText(
             QCoreApplication.translate("MainWindow", "Выход")
         )
-
         self.helpMenu.setTitle(
             QCoreApplication.translate("MainWindow", "Справка")
         )
