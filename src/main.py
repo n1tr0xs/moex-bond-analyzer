@@ -90,17 +90,17 @@ class MainWindow(QMainWindow):
         is_parse_qualification = self.parseQualCheckBox.isChecked()
 
         search_criteria = self.get_search_criteria()
-        worker = Worker(
+        self.worker = Worker(
             search_criteria,
             should_parse_credit_score=is_parse_credit_score,
             should_parse_qual=is_parse_qualification,
         )
 
-        worker.signals.progress.connect(self.progressLabel.setText)
-        worker.signals.error.connect(self.on_worker_error)
-        worker.signals.finished.connect(self.on_file_ready)
+        self.worker.signals.progress.connect(self.progressLabel.setText)
+        self.worker.signals.error.connect(self.on_worker_error)
+        self.worker.signals.finished.connect(self.on_file_ready)
 
-        self.threadpool.start(worker)
+        self.threadpool.start(self.worker)
 
     def get_search_criteria(self) -> SearchCriteria:
         """
