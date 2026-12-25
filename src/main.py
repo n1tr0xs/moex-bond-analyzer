@@ -84,12 +84,7 @@ class MainWindow(QMainWindow):
         """
         Starts worker with data from input fields.
         """
-        # Turn off buttons and checkBoxes to prevent user from changing them while worker is running.
-        self.parseCreditScoreCheckBox.setEnabled(False)
-        self.parseQualCheckBox.setEnabled(False)
-        self.startWorkButton.setEnabled(False)
-        self.showFileButton.setEnabled(False)
-        self.openFileButton.setEnabled(False)
+        self.set_ui_enabled(False)
 
         is_parse_credit_score = self.parseCreditScoreCheckBox.isChecked()
         is_parse_qualification = self.parseQualCheckBox.isChecked()
@@ -102,7 +97,7 @@ class MainWindow(QMainWindow):
         )
 
         worker.signals.progress.connect(self.progressLabel.setText)
-        worker.signals.error.connect(self.progressLabel.setText)
+        worker.signals.error.connect(self.on_worker_error)
         worker.signals.finished.connect(self.on_file_ready)
 
         self.threadpool.start(worker)
@@ -281,22 +276,28 @@ class MainWindow(QMainWindow):
         :type file_name: str
         """
         self.report_file = file_name
+        self.set_ui_enabled(True)
 
-        self.parseCreditScoreCheckBox.setEnabled(True)
-        self.parseQualCheckBox.setEnabled(True)
-        self.startWorkButton.setEnabled(True)
-        self.showFileButton.setEnabled(True)
-        self.openFileButton.setEnabled(True)
+    def on_worker_error(self, text: str) -> None:
+        self.progressLabel.setText(text)
+        self.set_ui_enabled(True)
 
-    def show_report(self, file_name: str) -> None:
+    def show_report(self) -> None:
         if not hasattr(self, 'report_file'):
             return
-        Popen(["explorer", f"/select,{self.report_file}"])
+        Popen(["explorer", f"/select,{os.path.abspath(self.report_file)}"])
 
-    def open_report(self, file_name: str) -> None:
+    def open_report(self) -> None:
         if not hasattr(self, 'report_file'):
             return
         os.startfile(os.path.abspath(self.report_file))
+
+    def set_ui_enabled(self, flag: bool) -> None:
+        self.parseCreditScoreCheckBox.setEnabled(flag)
+        self.parseQualCheckBox.setEnabled(flag)
+        self.startWorkButton.setEnabled(flag)
+        self.showFileButton.setEnabled(flag)
+        self.openFileButton.setEnabled(flag)
 
     def retranslateUi(self):
         self.setWindowTitle(
