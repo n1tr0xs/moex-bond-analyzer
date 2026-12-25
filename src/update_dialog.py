@@ -45,6 +45,6 @@ class UpdateDialog(QDialog):
         QDesktopServices.openUrl(QUrl(self.release.release_url))
 
     def retranslateUi(self):
-        self.setWindowTitle(QCoreApplication.translate("UpdateWindow", "Обновление приложения"))
-        self.versionLabel.setText(QCoreApplication.translate("UpdateWindow", f"Новая версия: {self.release.version}"))
-        self.openReleaseButton.setText(QCoreApplication.translate("UpdateWindow", "Открыть на Github"))
+        self.setWindowTitle(QCoreApplication.translate("UpdateDialog", "Обновление приложения"))
+        self.versionLabel.setText(QCoreApplication.translate("UpdateDialog", f"Новая версия: {self.release.version}"))
+        self.openReleaseButton.setText(QCoreApplication.translate("UpdateDialog", "Открыть на Github"))
