@@ -61,9 +61,8 @@ class MainWindow(QMainWindow):
         self.threadpool = QThreadPool.globalInstance()
 
         central = QWidget()
-        self.centralLayout = QVBoxLayout()
-        central.setLayout(self.centralLayout)
         self.setCentralWidget(central)
+        self.centralLayout = QVBoxLayout(central)
 
         self.create_menu_bar()
         self.create_charges_layout()
