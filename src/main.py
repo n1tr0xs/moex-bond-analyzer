@@ -31,7 +31,7 @@ from utils import resource_path
 from schemas import SearchCriteria
 from worker import Worker
 from config import DEFAULT_SETTINGS
-from about_dialog import AboutDialog
+from dialogs.about_dialog import AboutDialog
 
 
 # Setting up logging.

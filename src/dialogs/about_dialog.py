@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QCoreApplication, QThreadPool, QUrl
 from PySide6.QtGui import QDesktopServices
 
-from update_dialog import UpdateDialog
+from dialogs.update_dialog import UpdateDialog
 from updater.version import APP_VERSION, REPO_OWNER, REPO_NAME
 from updater.worker import Worker as UpdateWorker
 from updater.update_checker import check_for_updates

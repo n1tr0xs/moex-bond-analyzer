@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
     QTextBrowser,
     QVBoxLayout,
 )
-
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtCore import QCoreApplication, QUrl
 
