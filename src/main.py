@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QLabel,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QSpinBox,
     QVBoxLayout,
@@ -29,6 +30,7 @@ from PySide6.QtGui import QIcon, QAction, QDesktopServices
 from utils import resource_path
 from schemas import SearchCriteria
 from worker import Worker
+from config import DEFAULT_SETTINGS
 from about_dialog import AboutDialog
 
 
@@ -57,9 +59,6 @@ class MainWindow(QMainWindow):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-
-        self.DEFAULT_TAX = 13
-        self.DEFAULT_COMMISSION = 0.25
 
         self.setWindowIcon(QIcon(resource_path("assets/icon.png")))
 
@@ -146,6 +145,14 @@ class MainWindow(QMainWindow):
 
         self.fileMenu.addAction(self.exitAction)
 
+        # Settings
+        self.settingsMenu = menubar.addMenu("")
+
+        self.resetSettingsAction = QAction("")
+        self.resetSettingsAction.triggered.connect(self.reset_settings)
+
+        self.settingsMenu.addAction(self.resetSettingsAction)
+
         # About
         self.helpMenu = menubar.addMenu("")
 
@@ -168,14 +175,12 @@ class MainWindow(QMainWindow):
         self.taxLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.taxDoubleSpinBox = QDoubleSpinBox()
         self.taxDoubleSpinBox.setMinimum(0)
-        self.taxDoubleSpinBox.setValue(self.DEFAULT_TAX)
 
         # Комиссия брокера
         self.commissionLabel = QLabel()
         self.commissionLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.commissionDoubleSpinBox = QDoubleSpinBox()
         self.commissionDoubleSpinBox.setMinimum(0)
-        self.commissionDoubleSpinBox.setValue(self.DEFAULT_COMMISSION)
 
         # Размещение
         self.chargesLayout.addWidget(self.chargesLabel, 0, 0, 1, 2)
@@ -356,34 +361,75 @@ class MainWindow(QMainWindow):
 
     def load_settings(self) -> None:
         self.taxDoubleSpinBox.setValue(
-            self.settings.value("tax", self.DEFAULT_TAX, type=float)
+            self.settings.value("tax", DEFAULT_SETTINGS["tax"], type=float)
         )
         self.commissionDoubleSpinBox.setValue(
-            self.settings.value(
-                "commission", self.DEFAULT_COMMISSION, type=float
-            )
+            self.settings.value("commission", DEFAULT_SETTINGS["commission"], type=float)
         )
         self.minBondYieldDoubleSpinBox.setValue(
-            self.settings.value("min_bond_yield", 0.0, type=float)
+            self.settings.value("min_bond_yield", DEFAULT_SETTINGS["min_bond_yield"], type=float)
         )
         self.minBondXirrDoubleSpinBox.setValue(
-            self.settings.value("min_bond_xirr", 0.0, type=float)
+            self.settings.value("min_bond_xirr", DEFAULT_SETTINGS["min_bond_xirr"], type=float)
         )
         self.minDaysToMaturitySpinBox.setValue(
-            self.settings.value("min_days", 0, type=int)
+            self.settings.value("min_days", DEFAULT_SETTINGS["min_days"], type=int)
         )
         self.maxDaysToMaturitySpinBox.setValue(
-            self.settings.value("max_days", 0, type=int)
+            self.settings.value("max_days", DEFAULT_SETTINGS["max_days"], type=int)
         )
         self.parseCreditScoreCheckBox.setChecked(
-            self.settings.value("parse_credit_score", True, type=bool)
+            self.settings.value("parse_credit_score", DEFAULT_SETTINGS["parse_credit_score"], type=bool)
         )
         self.parseQualCheckBox.setChecked(
-            self.settings.value("parse_qualification", True, type=bool)
+            self.settings.value("parse_qualification", DEFAULT_SETTINGS["parse_qualification"], type=bool)
         )
+
         geometry = self.settings.value("geometry")
         if geometry is not None:
             self.restoreGeometry(geometry)
+
+    def reset_settings(self) -> None:
+        reply = QMessageBox.question(
+            self,
+            QCoreApplication.translate("MainWindow.ResetSettings", "Сброс настроек"),
+            QCoreApplication.translate("MainWindow.ResetSettings", "Вы действительно хотите сбросить все настройки?"),
+            QMessageBox.StandardButton.Yes
+            | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+
+        if reply != QMessageBox.StandardButton.Yes:
+            return
+
+        self.taxDoubleSpinBox.setValue(
+            DEFAULT_SETTINGS["tax"]
+        )
+        self.commissionDoubleSpinBox.setValue(
+            DEFAULT_SETTINGS["commission"]
+        )
+        self.minBondYieldDoubleSpinBox.setValue(
+            DEFAULT_SETTINGS["min_bond_yield"]
+        )
+        self.minBondXirrDoubleSpinBox.setValue(
+            DEFAULT_SETTINGS["min_bond_xirr"]
+        )
+        self.minDaysToMaturitySpinBox.setValue(
+            DEFAULT_SETTINGS["min_days"]
+        )
+        self.maxDaysToMaturitySpinBox.setValue(
+            DEFAULT_SETTINGS["max_days"]
+        )
+        self.parseCreditScoreCheckBox.setChecked(
+            DEFAULT_SETTINGS["parse_credit_score"]
+        )
+        self.parseQualCheckBox.setChecked(
+            DEFAULT_SETTINGS["parse_qualification"]
+        )
+
+        self.save_settings()
+        logger.info("Настройки сброшены")
+        self.progressLabel.setText("Настройки сброшены")
 
     def retranslateUi(self):
         self.setWindowTitle(
@@ -451,6 +497,12 @@ class MainWindow(QMainWindow):
         )
         self.exitAction.setText(
             QCoreApplication.translate("MainWindow", "Выход")
+        )
+        self.settingsMenu.setTitle(
+            QCoreApplication.translate("MainWindow", "Настройки")
+        )
+        self.resetSettingsAction.setText(
+            QCoreApplication.translate("MainWindow", "Сбросить настройки")
         )
         self.helpMenu.setTitle(
             QCoreApplication.translate("MainWindow", "Справка")
