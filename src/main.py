@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QWidget,
     QCheckBox,
+    QVBoxLayout,
 )
 from PySide6.QtGui import QIcon, QAction
 
@@ -60,7 +61,7 @@ class MainWindow(QMainWindow):
         self.threadpool = QThreadPool.globalInstance()
 
         central = QWidget()
-        self.centralLayout = QGridLayout()
+        self.centralLayout = QVBoxLayout()
         central.setLayout(self.centralLayout)
         self.setCentralWidget(central)
 
@@ -72,12 +73,12 @@ class MainWindow(QMainWindow):
         self.create_buttons_layout()
         self.progressLabel = QLabel()
 
-        self.centralLayout.addLayout(self.chargesLayout, 0, 0)
-        self.centralLayout.addLayout(self.profitLayout, 1, 0)
-        self.centralLayout.addLayout(self.daysToMaturityLayout, 2, 0)
-        self.centralLayout.addLayout(self.checkBoxesLayout, 3, 0)
-        self.centralLayout.addLayout(self.buttonsLayout, 4, 0)
-        self.centralLayout.addWidget(self.progressLabel, 5, 0)
+        self.centralLayout.addLayout(self.chargesLayout)
+        self.centralLayout.addLayout(self.profitLayout)
+        self.centralLayout.addLayout(self.daysToMaturityLayout)
+        self.centralLayout.addLayout(self.checkBoxesLayout)
+        self.centralLayout.addLayout(self.buttonsLayout)
+        self.centralLayout.addWidget(self.progressLabel)
 
         self.retranslateUi()
         self.adjustSize()
