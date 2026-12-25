@@ -5,7 +5,13 @@ from pathlib import Path
 import datetime
 import logging
 
-from PySide6.QtCore import QCoreApplication, Qt, QThreadPool, QUrl
+from PySide6.QtCore import (
+    QCoreApplication,
+    Qt,
+    QThreadPool,
+    QUrl,
+    QSettings,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -58,6 +64,7 @@ class MainWindow(QMainWindow):
         self.setWindowIcon(QIcon(resource_path("assets/icon.png")))
 
         self.threadpool = QThreadPool.globalInstance()
+        self.settings = QSettings("n1tr0xs", "MOEX Bond Analyzer")
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -81,6 +88,7 @@ class MainWindow(QMainWindow):
         self.retranslateUi()
         self.adjustSize()
         self.setFixedSize(self.sizeHint())
+        self.load_settings()
 
     def start_work(self):
         """
@@ -312,6 +320,70 @@ class MainWindow(QMainWindow):
         if flag and hasattr(self, "report_file"):
             self.showFileButton.setEnabled(flag)
             self.openFileButton.setEnabled(flag)
+
+    def closeEvent(self, event):
+        self.save_settings()
+        return super().closeEvent(event)
+
+    def save_settings(self) -> None:
+        self.settings.setValue(
+            "tax", self.taxDoubleSpinBox.value()
+        )
+        self.settings.setValue(
+            "commission", self.commissionDoubleSpinBox.value()
+        )
+        self.settings.setValue(
+            "min_bond_yield", self.minBondYieldDoubleSpinBox.value()
+        )
+        self.settings.setValue(
+            "min_bond_xirr", self.minBondXirrDoubleSpinBox.value()
+        )
+        self.settings.setValue(
+            "min_days", self.minDaysToMaturitySpinBox.value()
+        )
+        self.settings.setValue(
+            "max_days", self.maxDaysToMaturitySpinBox.value()
+        )
+        self.settings.setValue(
+            "parse_credit_score", self.parseCreditScoreCheckBox.isChecked()
+        )
+        self.settings.setValue(
+            "parse_qualification", self.parseQualCheckBox.isChecked()
+        )
+        self.settings.setValue(
+            "geometry", self.saveGeometry()
+        )
+
+    def load_settings(self) -> None:
+        self.taxDoubleSpinBox.setValue(
+            self.settings.value("tax", self.DEFAULT_TAX, type=float)
+        )
+        self.commissionDoubleSpinBox.setValue(
+            self.settings.value(
+                "commission", self.DEFAULT_COMMISSION, type=float
+            )
+        )
+        self.minBondYieldDoubleSpinBox.setValue(
+            self.settings.value("min_bond_yield", 0.0, type=float)
+        )
+        self.minBondXirrDoubleSpinBox.setValue(
+            self.settings.value("min_bond_xirr", 0.0, type=float)
+        )
+        self.minDaysToMaturitySpinBox.setValue(
+            self.settings.value("min_days", 0, type=int)
+        )
+        self.maxDaysToMaturitySpinBox.setValue(
+            self.settings.value("max_days", 0, type=int)
+        )
+        self.parseCreditScoreCheckBox.setChecked(
+            self.settings.value("parse_credit_score", True, type=bool)
+        )
+        self.parseQualCheckBox.setChecked(
+            self.settings.value("parse_qualification", True, type=bool)
+        )
+        geometry = self.settings.value("geometry")
+        if geometry is not None:
+            self.restoreGeometry(geometry)
 
     def retranslateUi(self):
         self.setWindowTitle(
