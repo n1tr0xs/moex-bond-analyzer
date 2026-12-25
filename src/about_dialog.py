@@ -1,16 +1,18 @@
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
+    QHBoxLayout,
     QLabel,
     QMessageBox,
     QPushButton,
     QStyle,
     QVBoxLayout,
 )
-from PySide6.QtCore import QCoreApplication, QThreadPool
+from PySide6.QtCore import QCoreApplication, QThreadPool, QUrl
+from PySide6.QtGui import QDesktopServices
 
 from update_dialog import UpdateDialog
-from updater.version import APP_VERSION
+from updater.version import APP_VERSION, REPO_OWNER, REPO_NAME
 from updater.worker import Worker as UpdateWorker
 from updater.update_checker import check_for_updates
 
@@ -26,20 +28,32 @@ class AboutDialog(QDialog):
 
         self.aboutLabel = QLabel()
 
+        # Buttons
+        self.buttonsLayout = QHBoxLayout()
+        self.openGithubButton = QPushButton()
+        self.openGithubButton.clicked.connect(self.open_github)
+
         self.checkUpdateButton = QPushButton()
         self.checkUpdateButton.clicked.connect(self.check_update)
 
+        self.buttonsLayout.addWidget(self.openGithubButton)
+        self.buttonsLayout.addWidget(self.checkUpdateButton)
+
         mainLayout.addWidget(self.aboutLabel)
-        mainLayout.addWidget(self.checkUpdateButton)
+        mainLayout.addLayout(self.buttonsLayout)
 
         self.retranslateUi()
         self.adjustSize()
         self.setFixedSize(self.sizeHint())
 
-    def check_update(self):
+    def check_update(self) -> None:
         worker = UpdateWorker(check_for_updates)
         worker.signals.finished.connect(self.on_update_check_finished)
         QThreadPool.globalInstance().start(worker)
+
+    def open_github(self) -> None:
+        url: str = f"https://github.com/{REPO_OWNER}/{REPO_NAME}"
+        QDesktopServices.openUrl(QUrl(url))
 
     def on_update_check_finished(self, release) -> None:
         if not release:
@@ -55,6 +69,7 @@ class AboutDialog(QDialog):
         self.setWindowTitle(QCoreApplication.translate("AboutDialog", "О приложении"))
         self.aboutLabel.setText(QCoreApplication.translate(
             "AboutDialog",
-            f"""MOEX Bond Analyzer by n1tr0xs\nhttps://github.com/n1tr0xs/moex-bond-analyzer\nВерсия: {APP_VERSION}""")
+            f"""MOEX Bond Analyzer by n1tr0xs\nВерсия: {APP_VERSION}""")
         )
+        self.openGithubButton.setText(QCoreApplication.translate("AboutDialog", "GitHub"))
         self.checkUpdateButton.setText(QCoreApplication.translate("AboutDialog", "Проверить обновления"))
