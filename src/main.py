@@ -70,7 +70,7 @@ class MainWindow(QMainWindow):
         self.progressLabel = QLabel()
 
         self.centralLayout.addLayout(self.chargesLayout, 0, 0)
-        self.centralLayout.addLayout(self.profiLayout, 1, 0)
+        self.centralLayout.addLayout(self.profitLayout, 1, 0)
         self.centralLayout.addLayout(self.daysToMaturityLayout, 2, 0)
         self.centralLayout.addLayout(self.checkBoxesLayout, 3, 0)
         self.centralLayout.addLayout(self.buttonsLayout, 4, 0)
@@ -133,7 +133,7 @@ class MainWindow(QMainWindow):
 
     def createProfitLayout(self) -> None:
         # Доходность
-        self.profiLayout = QGridLayout()
+        self.profitLayout = QGridLayout()
 
         # "Минимальная доходность"
         self.minBondProfitLabel = QLabel()
@@ -154,11 +154,11 @@ class MainWindow(QMainWindow):
         self.minBondXirrDoubleSpinBox.setMaximum(10**10)
 
         # Размещение
-        self.profiLayout.addWidget(self.minBondProfitLabel, 0, 0, 1, 2)
-        self.profiLayout.addWidget(self.minBondYieldLabel, 1, 0)
-        self.profiLayout.addWidget(self.minBondXirrLabel, 1, 1)
-        self.profiLayout.addWidget(self.minBondYieldDoubleSpinBox, 2, 0)
-        self.profiLayout.addWidget(self.minBondXirrDoubleSpinBox, 2, 1)
+        self.profitLayout.addWidget(self.minBondProfitLabel, 0, 0, 1, 2)
+        self.profitLayout.addWidget(self.minBondYieldLabel, 1, 0)
+        self.profitLayout.addWidget(self.minBondXirrLabel, 1, 1)
+        self.profitLayout.addWidget(self.minBondYieldDoubleSpinBox, 2, 0)
+        self.profitLayout.addWidget(self.minBondXirrDoubleSpinBox, 2, 1)
 
     def createDaysToMaturityLayout(self) -> None:
         # "Дней до погашения"
