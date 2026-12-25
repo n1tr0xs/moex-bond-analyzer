@@ -17,15 +17,18 @@ from PySide6.QtWidgets import (
     QApplication,
     QWidget,
     QCheckBox,
+    QMessageBox,
 )
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QAction
 
 from utils import resource_path
 from schemas import SearchCriteria
 from worker import Worker
 from updater.update_checker import check_for_updates
 from updater.worker import Worker as UpdateWorker
+from updater.version import APP_VERSION
 from update_dialog import UpdateDialog
+
 
 # Setting up logging.
 logging.basicConfig(
@@ -62,6 +65,7 @@ class MainWindow(QMainWindow):
         central.setLayout(self.centralLayout)
         self.setCentralWidget(central)
 
+        self.createMenuBar()
         self.createChargesLayout()
         self.createProfitLayout()
         self.createDaysToMaturityLayout()
@@ -93,6 +97,37 @@ class MainWindow(QMainWindow):
 
         self.update_dialog = UpdateDialog(release, self)
         self.update_dialog.show()
+
+    def createMenuBar(self) -> None:
+        menubar = self.menuBar()
+
+        # File
+        self.fileMenu = menubar.addMenu("")
+
+        self.exitAction = QAction("")
+        self.exitAction.triggered.connect(self.close)
+
+        self.fileMenu.addAction(self.exitAction)
+
+        # About
+        self.helpMenu = menubar.addMenu("")
+
+        self.aboutAction = QAction("")
+        self.aboutAction.triggered.connect(self.show_about)
+
+        self.helpMenu.addAction(self.aboutAction)
+
+    def show_about(self) -> None:
+        QMessageBox.about(
+            self,
+            "О приложении",
+            f"""
+            MOEX Bond Analyzer by n1tr0xs
+            https://github.com/n1tr0xs/moex-bond-analyzer
+            Версия: {APP_VERSION}
+            """,
+
+        )
 
     def createChargesLayout(self) -> None:
         # Налоги и комиссии
@@ -345,6 +380,19 @@ class MainWindow(QMainWindow):
         )
         self.progressLabel.setText(
             QCoreApplication.translate("MainWindow", "Готово к работе")
+        )
+        self.fileMenu.setTitle(
+            QCoreApplication.translate("MainWindow", "Файл")
+        )
+        self.exitAction.setText(
+            QCoreApplication.translate("MainWindow", "Выход")
+        )
+
+        self.helpMenu.setTitle(
+            QCoreApplication.translate("MainWindow", "Справка")
+        )
+        self.aboutAction.setText(
+            QCoreApplication.translate("MainWindow", "О приложении")
         )
 
 
