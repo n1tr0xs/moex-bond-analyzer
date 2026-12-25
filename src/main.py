@@ -17,17 +17,13 @@ from PySide6.QtWidgets import (
     QApplication,
     QWidget,
     QCheckBox,
-    QMessageBox,
 )
 from PySide6.QtGui import QIcon, QAction
 
 from utils import resource_path
 from schemas import SearchCriteria
 from worker import Worker
-from updater.update_checker import check_for_updates
-from updater.worker import Worker as UpdateWorker
-from updater.version import APP_VERSION
-from update_dialog import UpdateDialog
+from about_dialog import AboutDialog
 
 
 # Setting up logging.
@@ -80,23 +76,9 @@ class MainWindow(QMainWindow):
         self.centralLayout.addLayout(self.buttonsLayout, 4, 0)
         self.centralLayout.addWidget(self.progressLabel, 5, 0)
 
-        self.start_update_check()
-
         self.retranslateUi()
         self.adjustSize()
         self.setFixedSize(self.sizeHint())
-
-    def start_update_check(self) -> None:
-        worker = UpdateWorker(check_for_updates)
-        worker.signals.finished.connect(self.on_update_check_finished)
-        QThreadPool.globalInstance().start(worker)
-
-    def on_update_check_finished(self, release) -> None:
-        if not release:
-            return
-
-        self.update_dialog = UpdateDialog(release, self)
-        self.update_dialog.show()
 
     def createMenuBar(self) -> None:
         menubar = self.menuBar()
@@ -118,16 +100,7 @@ class MainWindow(QMainWindow):
         self.helpMenu.addAction(self.aboutAction)
 
     def show_about(self) -> None:
-        QMessageBox.about(
-            self,
-            "О приложении",
-            f"""
-            MOEX Bond Analyzer by n1tr0xs
-            https://github.com/n1tr0xs/moex-bond-analyzer
-            Версия: {APP_VERSION}
-            """,
-
-        )
+        AboutDialog(self).show()
 
     def createChargesLayout(self) -> None:
         # Налоги и комиссии
