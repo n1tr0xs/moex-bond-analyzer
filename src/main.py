@@ -52,6 +52,9 @@ class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
 
+        self.DEFAULT_TAX = 13
+        self.DEFAULT_COMMISSION = 0.25
+
         self.setWindowIcon(QIcon(resource_path("assets/icon.png")))
 
         self.threadpool = QThreadPool.globalInstance()
@@ -158,14 +161,14 @@ class MainWindow(QMainWindow):
         self.taxLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.taxDoubleSpinBox = QDoubleSpinBox()
         self.taxDoubleSpinBox.setMinimum(0)
-        self.taxDoubleSpinBox.setValue(13)
+        self.taxDoubleSpinBox.setValue(self.DEFAULT_TAX)
 
         # Комиссия брокера
         self.commissionLabel = QLabel()
         self.commissionLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.commissionDoubleSpinBox = QDoubleSpinBox()
         self.commissionDoubleSpinBox.setMinimum(0)
-        self.commissionDoubleSpinBox.setValue(0.25)
+        self.commissionDoubleSpinBox.setValue(self.DEFAULT_COMMISSION)
 
         # Размещение
         self.chargesLayout.addWidget(self.chargesLabel, 0, 0, 1, 2)
