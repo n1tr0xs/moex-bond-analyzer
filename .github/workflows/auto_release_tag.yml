@@ -70,6 +70,10 @@ jobs:
         run: |
           zip -r "${GITHUB_REPOSITORY#*/}.zip" "${BUILD_APP_NAME}"
 
+      - name: Delete previous release on this tag
+        run: |
+          gh release delete "$tag" --yes || true
+
       - name: Create release
         run: |
           gh release create "${tag}" \
