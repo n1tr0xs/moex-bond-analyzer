@@ -63,7 +63,7 @@ class AboutDialog(QDialog):
                 QCoreApplication.translate("AboutDialog", "У вас установлена последния версия."),
             )
             return
-        UpdateDialog(release, self).show()
+        UpdateDialog(release, self).exec()
 
     def retranslateUi(self):
         self.setWindowTitle(QCoreApplication.translate("AboutDialog", "О приложении"))

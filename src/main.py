@@ -162,7 +162,7 @@ class MainWindow(QMainWindow):
         self.helpMenu.addAction(self.aboutAction)
 
     def show_about(self) -> None:
-        AboutDialog(self).show()
+        AboutDialog(self).exec()
 
     def create_charges_layout(self) -> None:
         # Налоги и комиссии
