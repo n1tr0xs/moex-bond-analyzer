@@ -60,31 +60,34 @@ jobs:
     needs: pyinstaller-build
 
     steps:
-      - name: Download builded app
+      - name: Download built app
         uses: actions/download-artifact@v8
         with:
           name: App
           path: .
 
-      - name: Archive builded app
+      - name: Archive built app
         run: |
           zip -r "${GITHUB_REPOSITORY#*/}.zip" "${BUILD_APP_NAME}"
 
-      - name: Delete previous release on this tag
-        run: |
-          gh release delete "$tag" --yes || true
-
-      - name: Create release
-        run: |
-          gh release create "${tag}" \
-              --repo="${GITHUB_REPOSITORY}" \
-              --title="${GITHUB_REPOSITORY#*/} ${tag}" \
-              --generate-notes \
-              --prerelease
-
-      - name: Upload asset
-        run: |
-          gh release upload "${tag}" "${GITHUB_REPOSITORY#*/}.zip" \
-          --repo="${GITHUB_REPOSITORY}" \
+      - name: Create or update release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$tag" --repo="$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists. Deleting it..."
+            gh release delete "$tag" --repo="$GITHUB_REPOSITORY" --yes
+          fi
+
+          gh release create "$tag" \
+            --repo="$GITHUB_REPOSITORY" \
+            --title="${GITHUB_REPOSITORY#*/} ${tag}" \
+            --generate-notes \
+            --prerelease
+
+      - name: Upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$tag" "${GITHUB_REPOSITORY#*/}.zip" \
+            --repo="$GITHUB_REPOSITORY"
