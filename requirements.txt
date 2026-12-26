@@ -4,3 +4,5 @@ requests
 bs4
 lxml
 openpyxl
+pyinstaller
+pycodestyle
