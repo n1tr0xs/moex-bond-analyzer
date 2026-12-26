@@ -54,49 +54,25 @@ jobs:
           CODE_SIGN_PFX: ${{ secrets.CODE_SIGN_PFX }}
           CODE_SIGN_PASSWORD: ${{ secrets.CODE_SIGN_PASSWORD }}
         run: |
-          # Restore certificate
-          $pfxPath = "$env:RUNNER_TEMP\codesign.pfx"
+          $exitCode = $LASTEXITCODE
 
-          $bytes = [Convert]::FromBase64String(
-            $env:CODE_SIGN_PFX
-          )
-
-          [IO.File]::WriteAllBytes($pfxPath, $bytes)
-
-          # Find SignTool
-          $signtool = Get-ChildItem `
-            "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
-            Sort-Object {
-              [version]$_.Directory.Parent.Name
-            } -Descending |
-            Select-Object -First 1
-
-          if (-not $signtool) {
-            throw "SignTool not found"
+          $output | ForEach-Object {
+            Write-Host $_
           }
 
-          # Sign
-          & $signtool.FullName sign `
-            /f $pfxPath `
-            /p $env:CODE_SIGN_PASSWORD `
-            /fd SHA256 `
-            /tr http://timestamp.digicert.com `
-            /td SHA256 `
-            /d "My Application" `
-            "dist\${env:BUILD_APP_NAME}"
-
-          if ($LASTEXITCODE -ne 0) {
-            throw "Signing failed"
+          if ($exitCode -ne 0) {
+            throw "Signing failed. SignTool exit code: $exitCode"
           }
+
+          Write-Host "Signing successful"
 
           # Verify
-          & $signtool.FullName verify /pa /v "dist\${env:BUILD_APP_NAME}"
+          & $signtool.FullName verify /pa /v "dist\MyApp.exe"
 
           if ($LASTEXITCODE -ne 0) {
-            throw "Signature verification failed"
+            throw "Verification failed"
           }
 
-          # Remove temporary certificate
           Remove-Item $pfxPath -Force
 
       - name: Upload a Build Artifact
