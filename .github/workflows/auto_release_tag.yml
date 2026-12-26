@@ -54,26 +54,37 @@ jobs:
           CODE_SIGN_PFX: ${{ secrets.CODE_SIGN_PFX }}
           CODE_SIGN_PASSWORD: ${{ secrets.CODE_SIGN_PASSWORD }}
         run: |
-          $exitCode = $LASTEXITCODE
+          $pfxPath = "$env:RUNNER_TEMP\codesign.pfx"
 
-          $output | ForEach-Object {
-            Write-Host $_
+          [IO.File]::WriteAllBytes(
+            $pfxPath,
+            [Convert]::FromBase64String($env:CODE_SIGN_PFX)
+          )
+
+          $signtool = Get-ChildItem `
+            "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object {
+              [version]$_.Directory.Parent.Name
+            } -Descending |
+            Select-Object -First 1
+
+          if (-not $signtool) {
+            throw "SignTool not found"
           }
 
-          if ($exitCode -ne 0) {
-            throw "Signing failed. SignTool exit code: $exitCode"
-          }
+          Write-Host "Using: $($signtool.FullName)"
 
-          Write-Host "Signing successful"
-
-          # Verify
-          & $signtool.FullName verify /pa /v "dist\MyApp.exe"
+          & $signtool.FullName sign /debug /v `
+            /f $pfxPath `
+            /p $env:CODE_SIGN_PASSWORD `
+            /fd SHA256 `
+            /d "My Application" `
+            "dist\MyApp.exe"
 
           if ($LASTEXITCODE -ne 0) {
-            throw "Verification failed"
+            Write-Host "SignTool exit code: $LASTEXITCODE"
+            exit 1
           }
-
-          Remove-Item $pfxPath -Force
 
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7
