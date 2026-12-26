@@ -2,6 +2,7 @@
 
 from networker import NetWorker
 from schemas import *
+import utils
 
 
 class MOEX_API(NetWorker):
@@ -12,6 +13,7 @@ class MOEX_API(NetWorker):
         Inits MOEX_API.
         """
         super().__init__()
+        self.session.verify = utils.resource_path("certs\\russian_trusted_root_ca_pem.crt")
         self.REQUESTS_DELAY = round(1 / 3, 1)
 
     def get_bonds(self) -> list[Bond]:

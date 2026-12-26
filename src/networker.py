@@ -15,8 +15,6 @@ class NetWorker:
 
     def _create_session(self):
         session = requests.Session()
-        session.verify = utils.resource_path("certs\\russian_trusted_root_ca_pem.crt")
-
         return session
 
     def _get_json(self, url: str, params: dict | None = None) -> dict:
