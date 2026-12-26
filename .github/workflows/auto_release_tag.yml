@@ -79,7 +79,7 @@ jobs:
             /p $env:CODE_SIGN_PASSWORD `
             /fd SHA256 `
             /d "My Application" `
-            "dist\MyApp.exe"
+            "dist\${env:BUILD_APP_NAME}.exe"
 
           if ($LASTEXITCODE -ne 0) {
             Write-Host "SignTool exit code: $LASTEXITCODE"
