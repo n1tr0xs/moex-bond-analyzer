@@ -8,16 +8,17 @@ on:
 permissions:
   contents: write
 
-env:  
+env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_REPOSITORY: ${{ github.repository }}
   tag: ${{ github.ref_name }}
   BUILD_APP_NAME: 'MOEX Bond Analyzer by n1tr0xs'
-      
+
 jobs:
   pyinstaller-build:
     name: Build app
     runs-on: windows-latest
+
     steps:
       - uses: actions/checkout@v7
 
@@ -25,16 +26,18 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller pycodestyle
-      
+
       - name: PEP8 Check
         run: |
           pycodestyle . --ignore E501,E722,W503,E402
-      
+
       - name: Build an app
         run: |
           pyinstaller --noconfirm --clean --log-level FATAL --onedir --noconsole `
@@ -44,30 +47,29 @@ jobs:
           --version-file "packaging/versionfile.txt" `
           --icon "assets/icon.ico" `
           "src/main.py"
-      
+
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7
         with:
           name: App
           path: "dist"
 
-        
-  release:    
+  release:
     name: Create release
     runs-on: ubuntu-22.04
     needs: pyinstaller-build
+
     steps:
-      
       - name: Download builded app
         uses: actions/download-artifact@v8
         with:
           name: App
           path: .
-      
+
       - name: Archive builded app
         run: |
           zip -r "${GITHUB_REPOSITORY#*/}.zip" "${BUILD_APP_NAME}"
-      
+
       - name: Create release
         run: |
           gh release create "${tag}" \
@@ -75,8 +77,10 @@ jobs:
               --title="${GITHUB_REPOSITORY#*/} ${tag}" \
               --generate-notes \
               --prerelease
-      
+
       - name: Upload asset
         run: |
           gh release upload "${tag}" "${GITHUB_REPOSITORY#*/}.zip" \
           --repo="${GITHUB_REPOSITORY}" \
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
